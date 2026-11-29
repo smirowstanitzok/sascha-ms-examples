@@ -1,0 +1,39 @@
+# serverless.yml
+service: speichenwerk-rag-chunker
+frameworkVersion: "4"
+
+provider:
+  name: aws
+  runtime: nodejs24.x
+  region: eu-central-1
+  architecture: arm64
+  memorySize: 512
+  timeout: 60
+  logRetentionInDays: 14
+  environment:
+    MAX_TOKENS: "400"
+    OVERLAP_TOKENS: "60"
+    MIN_TOKENS: "60"
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action: s3:GetObject
+          Resource: arn:aws:s3:::${self:custom.bucket}/docs/*
+        - Effect: Allow
+          Action: s3:PutObject
+          Resource: arn:aws:s3:::${self:custom.bucket}/chunks/*
+
+custom:
+  bucket: speichenwerk-rag-${sls:stage}-${aws:accountId}
+
+functions:
+  chunkDocument:
+    handler: src/handler.handler
+    events:
+      - s3:
+          bucket: ${self:custom.bucket}
+          event: s3:ObjectCreated:*
+          rules:
+            - prefix: docs/
+            - suffix: .md
