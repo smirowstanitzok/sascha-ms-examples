@@ -1,0 +1,22 @@
+{
+  "name": "library-api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "deploy": "serverless deploy"
+  },
+  "dependencies": {
+    "@hono/aws-lambda": "^1.0.2",
+    "@hono/zod-validator": "^0.9.1",
+    "hono": "^4.13.23",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

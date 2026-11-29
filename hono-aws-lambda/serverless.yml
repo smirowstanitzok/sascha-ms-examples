@@ -1,0 +1,25 @@
+# serverless.yml
+service: library-api
+frameworkVersion: '4'
+
+provider:
+  name: aws
+  runtime: nodejs24.x
+  region: eu-central-1
+  architecture: arm64
+  memorySize: 512
+  timeout: 10
+  logRetentionInDays: 14
+
+build:
+  esbuild:
+    format: esm
+    outExtension:
+      '.js': '.mjs'
+    minify: true
+
+functions:
+  api:
+    handler: src/handler.handler
+    events:
+      - httpApi: '*'
