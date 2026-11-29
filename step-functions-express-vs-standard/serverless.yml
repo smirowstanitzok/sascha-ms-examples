@@ -1,0 +1,151 @@
+# serverless.yml
+service: bike-rental-workflows
+frameworkVersion: '4'
+
+provider:
+  name: aws
+  runtime: nodejs22.x
+  region: eu-central-1
+  memorySize: 256
+  timeout: 10
+  logRetentionInDays: 14
+
+functions:
+  validateBooking:
+    handler: src/handlers/validate-booking.handler
+  calculateQuote:
+    handler: src/handlers/calculate-quote.handler
+  sendReminder:
+    handler: src/handlers/send-reminder.handler
+
+resources:
+  Resources:
+    # Log group for the Express workflow: without it you see no executions at all
+    BookingQuoteLogGroup:
+      Type: AWS::Logs::LogGroup
+      Properties:
+        LogGroupName: /aws/vendedlogs/states/${self:service}-${sls:stage}-booking-quote
+        RetentionInDays: 14
+
+    WorkflowRole:
+      Type: AWS::IAM::Role
+      Properties:
+        AssumeRolePolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+            - Effect: Allow
+              Principal:
+                Service: states.amazonaws.com
+              Action: sts:AssumeRole
+        Policies:
+          - PolicyName: invoke-functions
+            PolicyDocument:
+              Version: '2012-10-17'
+              Statement:
+                - Effect: Allow
+                  Action: lambda:InvokeFunction
+                  Resource:
+                    - Fn::GetAtt: [ValidateBookingLambdaFunction, Arn]
+                    - Fn::GetAtt: [CalculateQuoteLambdaFunction, Arn]
+                    - Fn::GetAtt: [SendReminderLambdaFunction, Arn]
+          - PolicyName: express-logging
+            PolicyDocument:
+              Version: '2012-10-17'
+              Statement:
+                # Step Functions requires these log delivery actions on "*"
+                - Effect: Allow
+                  Action:
+                    - logs:CreateLogDelivery
+                    - logs:CreateLogStream
+                    - logs:GetLogDelivery
+                    - logs:UpdateLogDelivery
+                    - logs:DeleteLogDelivery
+                    - logs:ListLogDeliveries
+                    - logs:PutLogEvents
+                    - logs:PutResourcePolicy
+                    - logs:DescribeResourcePolicies
+                    - logs:DescribeLogGroups
+                  Resource: '*'
+
+    # Express: short, synchronous, many executions
+    BookingQuoteStateMachine:
+      Type: AWS::StepFunctions::StateMachine
+      Properties:
+        StateMachineName: ${self:service}-${sls:stage}-booking-quote
+        StateMachineType: EXPRESS
+        RoleArn:
+          Fn::GetAtt: [WorkflowRole, Arn]
+        LoggingConfiguration:
+          Level: ERROR
+          IncludeExecutionData: false
+          Destinations:
+            - CloudWatchLogsLogGroup:
+                LogGroupArn:
+                  Fn::GetAtt: [BookingQuoteLogGroup, Arn]
+        Definition:
+          Comment: Checks a booking request and returns a price quote
+          QueryLanguage: JSONata
+          StartAt: ValidateBooking
+          States:
+            ValidateBooking:
+              Type: Task
+              Resource: arn:aws:states:::lambda:invoke
+              Arguments:
+                FunctionName: ${self:service}-${sls:stage}-validateBooking
+                Payload: '{% $states.input %}'
+              Output: '{% $states.result.Payload %}'
+              Retry:
+                - ErrorEquals: [Lambda.ServiceException, Lambda.TooManyRequestsException]
+                  IntervalSeconds: 1
+                  MaxAttempts: 2
+                  BackoffRate: 2
+              Catch:
+                - ErrorEquals: [InvalidBookingError]
+                  Next: RejectBooking
+              Next: CalculateQuote
+            CalculateQuote:
+              Type: Task
+              Resource: arn:aws:states:::lambda:invoke
+              Arguments:
+                FunctionName: ${self:service}-${sls:stage}-calculateQuote
+                Payload: '{% $states.input %}'
+              Output: '{% $states.result.Payload %}'
+              End: true
+            RejectBooking:
+              Type: Fail
+              Error: InvalidBooking
+              Cause: The booking request is invalid
+
+    # Standard: waits until the return date, may run for days
+    RentalReturnStateMachine:
+      Type: AWS::StepFunctions::StateMachine
+      Properties:
+        StateMachineName: ${self:service}-${sls:stage}-rental-return
+        StateMachineType: STANDARD
+        RoleArn:
+          Fn::GetAtt: [WorkflowRole, Arn]
+        Definition:
+          Comment: Waits until the agreed return time and sends a reminder
+          QueryLanguage: JSONata
+          StartAt: WaitForReturn
+          States:
+            WaitForReturn:
+              Type: Wait
+              Timestamp: '{% $states.input.returnAt %}'
+              Next: SendReminder
+            SendReminder:
+              Type: Task
+              Resource: arn:aws:states:::lambda:invoke
+              Arguments:
+                FunctionName: ${self:service}-${sls:stage}-sendReminder
+                Payload: '{% $states.input %}'
+              Output: '{% $states.result.Payload %}'
+              End: true
+
+  Outputs:
+    BookingQuoteStateMachineArn:
+      Value:
+        Ref: BookingQuoteStateMachine
+    RentalReturnStateMachineArn:
+      Value:
+        Ref: RentalReturnStateMachine
