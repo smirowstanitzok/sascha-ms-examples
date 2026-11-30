@@ -6,6 +6,7 @@ Every folder is a small, self-contained project with its own `README.md`, `packa
 
 | Example | Topic | Article |
 | --- | --- | --- |
+| [`rag-retrieval-eval`](./rag-retrieval-eval) | AI · RAG · Retrieval evaluation · recall@k · MRR · BM25 · Golden set · Lambda · CloudWatch EMF · AWS CDK · node:test · TypeScript | [Evaluate RAG retrieval: recall@k and MRR in TypeScript](https://sascha-ms.de/en/evaluate-rag-retrieval-recall-mrr) · [DE](https://sascha-ms.de/2026/4402-rag-retrieval-evaluieren) |
 | [`hono-aws-lambda`](./hono-aws-lambda) | Serverless · Lambda · Hono · Lambdalith · API Gateway HTTP API · Zod · Serverless Framework · Vitest · TypeScript | [Hono on AWS Lambda: REST API with Serverless Framework](https://sascha-ms.de/en/hono-aws-lambda-serverless-framework) · [DE](https://sascha-ms.de/2026/4361-hono-aws-lambda) |
 | [`rag-chunking-markdown`](./rag-chunking-markdown) | AI · RAG · Chunking · Embeddings · Markdown · Lambda · S3 · Serverless Framework · Node.js test runner · TypeScript | [RAG chunking: split documents right with TypeScript](https://sascha-ms.de/en/rag-chunking-typescript) · [DE](https://sascha-ms.de/2026/4348-rag-chunking-typescript) |
 | [`neverthrow-order-flow`](./neverthrow-order-flow) | TypeScript · neverthrow · Result types · Error handling · Lambda · DynamoDB · AWS CDK · Node.js test runner | [neverthrow TypeScript guide: chaining Results cleanly](https://sascha-ms.de/en/neverthrow-typescript) · [DE](https://sascha-ms.de/2026/4327-neverthrow-typescript) |
