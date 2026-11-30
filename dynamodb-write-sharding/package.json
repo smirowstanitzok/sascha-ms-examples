@@ -1,0 +1,23 @@
+{
+  "name": "dynamodb-write-sharding",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test test/*.test.ts",
+    "deploy": "serverless deploy"
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.1181.0",
+    "@aws-sdk/lib-dynamodb": "^3.1181.0"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "^8.10.164",
+    "@types/node": "^24.0.0",
+    "aws-sdk-client-mock": "^4.1.0",
+    "serverless": "^4.47.0",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}

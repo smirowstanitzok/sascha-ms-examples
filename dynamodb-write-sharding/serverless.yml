@@ -1,0 +1,73 @@
+# serverless.yml
+service: bandvoting-sharding
+frameworkVersion: '4'
+
+provider:
+  name: aws
+  runtime: nodejs24.x
+  architecture: arm64
+  region: eu-central-1
+  memorySize: 512
+  timeout: 10
+  logRetentionInDays: 14
+  environment:
+    TABLE_NAME: !Ref VotesTable
+    WRITE_SHARDS: '20'
+    READ_SHARDS: '20'
+    CACHE_MS: '2000'
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          # TransactWriteItems is authorized per item action
+          Action:
+            - dynamodb:PutItem
+            - dynamodb:UpdateItem
+            - dynamodb:BatchGetItem
+          Resource: !GetAtt VotesTable.Arn
+
+build:
+  esbuild:
+    bundle: true
+    minify: false
+
+functions:
+  vote:
+    handler: src/vote.handler
+    events:
+      - httpApi:
+          method: POST
+          path: /contests/{contestId}/votes
+  results:
+    handler: src/results.handler
+    events:
+      - httpApi:
+          method: GET
+          path: /contests/{contestId}/bands/{bandId}/votes
+
+resources:
+  Resources:
+    VotesTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        BillingMode: PAY_PER_REQUEST
+        AttributeDefinitions:
+          - AttributeName: pk
+            AttributeType: S
+          - AttributeName: sk
+            AttributeType: S
+        KeySchema:
+          - AttributeName: pk
+            KeyType: HASH
+          - AttributeName: sk
+            KeyType: RANGE
+        TimeToLiveSpecification:
+          AttributeName: expiresAt
+          Enabled: true
+        # only costs money while requests are actually being throttled
+        ContributorInsightsSpecification:
+          Enabled: true
+          Mode: THROTTLED_KEYS
+  Outputs:
+    VotesTableName:
+      Value: !Ref VotesTable
