@@ -6,6 +6,7 @@ Every folder is a small, self-contained project with its own `README.md`, `packa
 
 | Example | Topic | Article |
 | --- | --- | --- |
+| [`sqs-fifo-lambda`](./sqs-fifo-lambda) | Serverless · SQS FIFO · Message groups · Partial batch response · DLQ redrive · DynamoDB · Lambda · AWS CDK · Vitest · TypeScript | [SQS FIFO with Lambda: ordering per message group](https://sascha-ms.de/en/sqs-fifo-with-lambda) · [DE](https://sascha-ms.de/2026/4517-sqs-fifo-mit-lambda) |
 | [`dynamodb-write-sharding`](./dynamodb-write-sharding) | Serverless · DynamoDB · Write sharding · Hot partitions · Transactions · Contributor Insights · Lambda · Serverless Framework · node:test · TypeScript | [DynamoDB write sharding: avoid hot partitions](https://sascha-ms.de/en/dynamodb-write-sharding) · [DE](https://sascha-ms.de/2026/4439-dynamodb-write-sharding) |
 | [`rag-retrieval-eval`](./rag-retrieval-eval) | AI · RAG · Retrieval evaluation · recall@k · MRR · BM25 · Golden set · Lambda · CloudWatch EMF · AWS CDK · node:test · TypeScript | [Evaluate RAG retrieval: recall@k and MRR in TypeScript](https://sascha-ms.de/en/evaluate-rag-retrieval-recall-mrr) · [DE](https://sascha-ms.de/2026/4402-rag-retrieval-evaluieren) |
 | [`hono-aws-lambda`](./hono-aws-lambda) | Serverless · Lambda · Hono · Lambdalith · API Gateway HTTP API · Zod · Serverless Framework · Vitest · TypeScript | [Hono on AWS Lambda: REST API with Serverless Framework](https://sascha-ms.de/en/hono-aws-lambda-serverless-framework) · [DE](https://sascha-ms.de/2026/4361-hono-aws-lambda) |
