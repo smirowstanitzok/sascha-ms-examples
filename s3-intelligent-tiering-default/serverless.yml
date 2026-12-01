@@ -1,0 +1,49 @@
+# serverless.yml
+service: bike-rental-photos
+frameworkVersion: '4'
+
+provider:
+  name: aws
+  runtime: nodejs22.x
+  region: eu-central-1
+  memorySize: 512
+  environment:
+    PHOTO_BUCKET: !Ref DamagePhotoBucket
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action:
+            - s3:PutObject
+            - s3:GetObject
+          Resource: !Sub '${DamagePhotoBucket.Arn}/damage-photos/*'
+
+functions:
+  uploadDamagePhoto:
+    handler: src/handler.uploadDamagePhoto
+    events:
+      - httpApi:
+          method: POST
+          path: /damage-photos
+
+resources:
+  Resources:
+    DamagePhotoBucket:
+      Type: AWS::S3::Bucket
+      Properties:
+        DefaultStorageClass: INTELLIGENT_TIERING
+        PublicAccessBlockConfiguration:
+          BlockPublicAcls: true
+          BlockPublicPolicy: true
+          IgnorePublicAcls: true
+          RestrictPublicBuckets: true
+        BucketEncryption:
+          ServerSideEncryptionConfiguration:
+            - ServerSideEncryptionByDefault:
+                SSEAlgorithm: AES256
+        LifecycleConfiguration:
+          Rules:
+            - Id: abort-incomplete-multipart-uploads
+              Status: Enabled
+              AbortIncompleteMultipartUpload:
+                DaysAfterInitiation: 7
