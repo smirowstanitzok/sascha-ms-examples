@@ -1,0 +1,25 @@
+{
+  "name": "cfn-proactive-controls",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node --experimental-strip-types src/check-change-set.ts",
+    "controls": "node --experimental-strip-types src/list-controls.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "synth": "cdk synth"
+  },
+  "dependencies": {
+    "@aws-sdk/client-cloudformation": "^3.1182.0"
+  },
+  "devDependencies": {
+    "@aws-sdk/client-dynamodb": "^3.1182.0",
+    "@types/node": "^26.6.11",
+    "aws-cdk": "^2.1149.0",
+    "aws-cdk-lib": "^2.278.0",
+    "constructs": "^10.8.1",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

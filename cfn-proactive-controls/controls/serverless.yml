@@ -1,0 +1,28 @@
+# controls/serverless.yml
+service: proactive-controls
+
+provider:
+  name: aws
+  region: eu-central-1
+  stage: ${opt:stage, 'prod'}
+
+custom:
+  # Production is strict, every other stage only warns
+  failureMode: ${self:custom.modes.${self:provider.stage}, 'WARN'}
+  modes:
+    prod: FAIL
+
+resources:
+  Resources:
+    DynamoDBTableInUseRemovedConfig:
+      Type: AWS::CloudFormation::HookTypeConfig
+      Properties:
+        TypeName: AWS::Controls::DynamoDBTableInUseRemoved
+        Configuration: >-
+          {"CloudFormationConfiguration":{"HookConfiguration":{"HookInvocationStatus":"ENABLED","FailureMode":"${self:custom.failureMode}"}}}
+    IAMRoleInUseRemovedConfig:
+      Type: AWS::CloudFormation::HookTypeConfig
+      Properties:
+        TypeName: AWS::Controls::IAMRoleInUseRemoved
+        Configuration: >-
+          {"CloudFormationConfiguration":{"HookConfiguration":{"HookInvocationStatus":"ENABLED","FailureMode":"${self:custom.failureMode}"}}}

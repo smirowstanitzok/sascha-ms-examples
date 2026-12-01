@@ -1,0 +1,3 @@
+{
+  "app": "node --experimental-strip-types cdk/controls-stack.ts"
+}

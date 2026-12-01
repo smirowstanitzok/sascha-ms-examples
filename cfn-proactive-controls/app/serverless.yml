@@ -1,0 +1,39 @@
+# app/serverless.yml
+service: bike-rental
+
+provider:
+  name: aws
+  runtime: nodejs24.x
+  region: eu-central-1
+  stage: ${opt:stage, 'dev'}
+  # Change sets instead of direct updates: findings end up in the change set
+  deploymentMethod: changesets
+  environment:
+    RENTALS_TABLE: !Ref RentalsTable
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action: [dynamodb:PutItem, dynamodb:GetItem]
+          Resource: !GetAtt RentalsTable.Arn
+
+functions:
+  startRental:
+    handler: src/start-rental.handler
+    events:
+      - httpApi: POST /rentals
+
+resources:
+  Resources:
+    RentalsTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        BillingMode: PAY_PER_REQUEST
+        PointInTimeRecoverySpecification:
+          PointInTimeRecoveryEnabled: true
+        AttributeDefinitions:
+          - AttributeName: rentalId
+            AttributeType: S
+        KeySchema:
+          - AttributeName: rentalId
+            KeyType: HASH

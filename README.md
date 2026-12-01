@@ -6,6 +6,7 @@ Every folder is a small, self-contained project with its own `README.md`, `packa
 
 | Example | Topic | Article |
 | --- | --- | --- |
+| [`cfn-proactive-controls`](./cfn-proactive-controls) | Serverless · CloudFormation · Proactive controls · Hooks · Serverless Framework · AWS CDK · Vitest · TypeScript | [CloudFormation proactive controls: stop data loss on deploy](https://sascha-ms.de/en/cloudformation-proactive-controls) · [DE](https://sascha-ms.de/2026/4593-cloudformation-proactive-controls) |
 | [`amplify-gen3-bookings`](./amplify-gen3-bookings) | Serverless · AWS Amplify Gen 3 · PostgreSQL · Row-level security · Data API · Vitest · TypeScript | [AWS Amplify Gen 3: build a web app with Postgres and auth](https://sascha-ms.de/en/aws-amplify-gen-3-postgres-auth) · [DE](https://sascha-ms.de/2026/4579-aws-amplify-gen-3) |
 | [`sqs-fifo-lambda`](./sqs-fifo-lambda) | Serverless · SQS FIFO · Message groups · Partial batch response · DLQ redrive · DynamoDB · Lambda · AWS CDK · Vitest · TypeScript | [SQS FIFO with Lambda: ordering per message group](https://sascha-ms.de/en/sqs-fifo-with-lambda) · [DE](https://sascha-ms.de/2026/4517-sqs-fifo-mit-lambda) |
 | [`dynamodb-write-sharding`](./dynamodb-write-sharding) | Serverless · DynamoDB · Write sharding · Hot partitions · Transactions · Contributor Insights · Lambda · Serverless Framework · node:test · TypeScript | [DynamoDB write sharding: avoid hot partitions](https://sascha-ms.de/en/dynamodb-write-sharding) · [DE](https://sascha-ms.de/2026/4439-dynamodb-write-sharding) |
