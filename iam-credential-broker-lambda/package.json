@@ -1,0 +1,21 @@
+{
+  "name": "iam-credential-broker-lambda",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit",
+    "test": "node --import tsx --test test/*.test.ts",
+    "setup": "tsx scripts/setup-providers.ts"
+  },
+  "dependencies": {
+    "@aws-sdk/client-credentialbroker": "3.1182.0"
+  },
+  "devDependencies": {
+    "@aws-sdk/client-credentialbroker-control": "3.1182.0",
+    "@types/aws-lambda": "^8.10.147",
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}
