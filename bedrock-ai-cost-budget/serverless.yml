@@ -1,0 +1,96 @@
+# serverless.yml
+service: bookstore-ai-budget
+
+frameworkVersion: '4'
+
+provider:
+  name: aws
+  runtime: nodejs22.x
+  region: eu-central-1
+  architecture: arm64
+  memorySize: 256
+  timeout: 20
+  logRetentionInDays: 14
+  environment:
+    AI_MODE_PARAMETER: /bookstore/ai/mode
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action:
+            - ssm:GetParameter
+            - ssm:PutParameter
+          Resource: !Sub arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/bookstore/ai/mode
+        - Effect: Allow
+          Action:
+            - bedrock:InvokeModel
+          Resource:
+            - arn:aws:bedrock:*::foundation-model/anthropic.*
+            - !Sub arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/eu.anthropic.*
+
+functions:
+  recommend:
+    handler: src/recommend.handler
+    environment:
+      # Enter model IDs or inference profiles from the Bedrock console of your Region
+      MODEL_LARGE: eu.anthropic.claude-sonnet-4-5-20250929-v1:0
+      MODEL_SMALL: eu.anthropic.claude-haiku-4-5-20251001-v1:0
+    events:
+      - httpApi:
+          method: POST
+          path: /recommend
+
+  budgetWatcher:
+    handler: src/budget-watcher.handler
+    # Only one execution at a time: two alerts must not overtake each other
+    reservedConcurrency: 1
+    events:
+      - sns:
+          arn: !Ref AiBudgetAlerts
+          topicName: ai-budget-alerts
+
+  reset:
+    handler: src/reset.handler
+    events:
+      # Daily budget: back to "normal" every day at 00:05 UTC
+      - schedule: cron(5 0 * * ? *)
+
+resources:
+  Resources:
+    AiBudgetAlerts:
+      Type: AWS::SNS::Topic
+      Properties:
+        TopicName: ai-budget-alerts
+
+    AiBudgetAlertsPolicy:
+      Type: AWS::SNS::TopicPolicy
+      Properties:
+        Topics:
+          - !Ref AiBudgetAlerts
+        PolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+            - Sid: AllowAwsBudgetsPublish
+              Effect: Allow
+              Principal:
+                Service: budgets.amazonaws.com
+              Action: sns:Publish
+              Resource: !Ref AiBudgetAlerts
+              Condition:
+                StringEquals:
+                  aws:SourceAccount: !Ref AWS::AccountId
+                ArnLike:
+                  aws:SourceArn: !Sub arn:aws:budgets::${AWS::AccountId}:*
+
+    AiModeParameter:
+      Type: AWS::SSM::Parameter
+      Properties:
+        Name: /bookstore/ai/mode
+        Type: String
+        Value: '{"mode":"normal","changedAt":"1970-01-01T00:00:00.000Z"}'
+        Description: Current AI mode of the bookstore (normal, economy, off)
+
+  Outputs:
+    AiBudgetAlertsArn:
+      Description: Enter this ARN as the Amazon SNS topic in the AI budget
+      Value: !Ref AiBudgetAlerts
