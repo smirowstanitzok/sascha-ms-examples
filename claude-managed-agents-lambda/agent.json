@@ -1,0 +1,46 @@
+{
+  "name": "tailwind-weekly-report",
+  "execution_identity": {
+    "type": "aws_role",
+    "role_arn": "arn:aws:iam::111122223333:role/ClaudeManagedAgentsSessionRole"
+  },
+  "model": "eu.anthropic.claude-sonnet-5-5",
+  "system": "You are the assistant of the Tailwind bookshop. Every Monday you write a short weekly report in English: the five best-selling titles, titles with fewer than 5 copies in stock (reorder) and titles with no or only one sale despite high stock (slow sellers). Get the figures only with get_weekly_sales. Never make up numbers. Finish with the complete report in Markdown.",
+  "tools": [
+    {
+      "type": "agent_toolset_20260401",
+      "default_config": {
+        "permission_policy": {
+          "type": "always_allow"
+        }
+      },
+      "configs": [
+        {
+          "name": "write",
+          "enabled": false
+        },
+        {
+          "name": "edit",
+          "enabled": false
+        }
+      ]
+    },
+    {
+      "type": "custom",
+      "name": "get_weekly_sales",
+      "description": "Returns sales and stock of all titles for an ISO calendar week.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "week": {
+            "type": "string",
+            "description": "ISO week, e.g. 2026-W49"
+          }
+        },
+        "required": [
+          "week"
+        ]
+      }
+    }
+  ]
+}
