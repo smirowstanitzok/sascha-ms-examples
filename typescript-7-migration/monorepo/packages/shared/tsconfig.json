@@ -1,0 +1,9 @@
+// packages/shared/tsconfig.json
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "./src",
+    "outDir": "./.types"
+  },
+  "include": ["src"]
+}

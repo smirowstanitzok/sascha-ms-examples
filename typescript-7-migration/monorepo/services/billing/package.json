@@ -1,0 +1,6 @@
+{
+  "name": "@bike-rental/billing",
+  "private": true,
+  "type": "module",
+  "dependencies": { "@bike-rental/shared": "*" }
+}

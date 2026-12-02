@@ -1,0 +1,10 @@
+// services/rental-api/tsconfig.json
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "./src",
+    "outDir": "./.types"
+  },
+  "include": ["src"],
+  "references": [{ "path": "../../packages/shared" }]
+}

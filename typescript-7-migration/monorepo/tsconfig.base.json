@@ -1,0 +1,14 @@
+// tsconfig.base.json
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "skipLibCheck": true,
+    "types": ["node"],
+    "composite": true,
+    "emitDeclarationOnly": true,
+    "declarationMap": true
+  }
+}

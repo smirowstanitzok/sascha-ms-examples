@@ -1,0 +1,20 @@
+{
+  "name": "bike-rental",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "services/*"
+  ],
+  "scripts": {
+    "ts7:check": "tsx scripts/ts7-check-tree.ts tsconfig.json",
+    "typecheck": "tsc --build",
+    "typecheck:ci": "tsc --build --checkers 2 --builders 2",
+    "test": "tsx --test test/*.test.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}

@@ -1,0 +1,6 @@
+// examples/old-base/app/tsconfig.json – rootDir is missing on purpose
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": { "outDir": "./.types" },
+  "include": ["src"]
+}
