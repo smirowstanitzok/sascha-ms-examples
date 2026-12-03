@@ -1,0 +1,21 @@
+{
+  "name": "lambda-runtime-deprecation",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "test": "tsc && node --test \"dist/test/*.test.js\"",
+    "scan": "tsc && node dist/src/scan-cli.js",
+    "check": "tsc && node dist/src/check-template.js"
+  },
+  "dependencies": {
+    "@aws-sdk/client-ec2": "^3.1184.0",
+    "@aws-sdk/client-lambda": "^3.1184.0",
+    "@aws-sdk/client-sns": "^3.1184.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^7.0.2"
+  }
+}

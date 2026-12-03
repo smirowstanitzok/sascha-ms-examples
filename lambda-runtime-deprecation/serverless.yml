@@ -1,0 +1,48 @@
+# serverless.yml
+service: runtime-guard
+frameworkVersion: "4"
+
+provider:
+  name: aws
+  runtime: nodejs24.x
+  architecture: arm64
+  region: eu-central-1
+  memorySize: 256
+  timeout: 300
+  logRetentionInDays: 30
+  environment:
+    WARN_DAYS: "180"
+    TOPIC_ARN: !Ref RuntimeReportTopic
+    # leave empty = all enabled Regions
+    REGIONS: eu-central-1,eu-west-1
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action:
+            - lambda:ListFunctions
+            - ec2:DescribeRegions
+          Resource: "*"
+        - Effect: Allow
+          Action: sns:Publish
+          Resource: !Ref RuntimeReportTopic
+
+functions:
+  runtimeReport:
+    handler: src/report-handler.handler
+    events:
+      # every Monday at 7:00 UTC
+      - schedule: cron(0 7 ? * MON *)
+
+resources:
+  Resources:
+    RuntimeReportTopic:
+      Type: AWS::SNS::Topic
+      Properties:
+        TopicName: lambda-runtime-report
+    RuntimeReportMail:
+      Type: AWS::SNS::Subscription
+      Properties:
+        TopicArn: !Ref RuntimeReportTopic
+        Protocol: email
+        Endpoint: ${param:reportEmail}
