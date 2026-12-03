@@ -1,0 +1,8 @@
+[
+  {
+    "Source": "bike-rental.app",
+    "DetailType": "RentalStarted",
+    "Detail": "{\"rentalId\":\"R-1\",\"bikeId\":\"BIKE-7\",\"stationId\":\"ST-HBF\",\"startedAt\":\"2026-12-03T10:00:00Z\"}",
+    "EventBusName": "bike-rental-bus"
+  }
+]

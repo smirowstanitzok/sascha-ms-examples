@@ -1,0 +1,26 @@
+# serverless.yml
+service: bike-rental-events
+
+provider:
+  name: aws
+  runtime: nodejs24.x
+  region: eu-central-1
+  architecture: arm64
+  memorySize: 256
+  timeout: 10
+
+functions:
+  rentalEvents:
+    # Serverless Framework v4 bundles TypeScript handlers automatically with esbuild.
+    handler: src/handler.handler
+    events:
+      - eventBridge:
+          # A plain name: the Framework creates the bus itself.
+          eventBus: bike-rental-bus
+          pattern:
+            source:
+              - bike-rental.app
+            detail-type:
+              - RentalStarted
+              - RentalEnded
+              - BikeDamaged
