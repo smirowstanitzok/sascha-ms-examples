@@ -1,0 +1,43 @@
+# serverless.yml
+service: bakery-orders
+
+provider:
+  name: aws
+  runtime: nodejs24.x
+  region: eu-central-1
+  architecture: arm64
+  memorySize: 256
+  timeout: 10
+  environment:
+    ORDERS_TABLE: ${self:service}-${sls:stage}-orders
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action:
+            - dynamodb:GetItem
+            - dynamodb:PutItem
+          Resource: !GetAtt OrdersTable.Arn
+
+functions:
+  orders:
+    # Serverless Framework v4 bundles TypeScript handlers automatically with esbuild.
+    handler: src/handler.handler
+    events:
+      - httpApi: "POST /orders"
+      - httpApi: "GET /orders/{orderId}"
+      - httpApi: "POST /orders/{orderId}/events"
+
+resources:
+  Resources:
+    OrdersTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        TableName: ${self:provider.environment.ORDERS_TABLE}
+        BillingMode: PAY_PER_REQUEST
+        AttributeDefinitions:
+          - AttributeName: orderId
+            AttributeType: S
+        KeySchema:
+          - AttributeName: orderId
+            KeyType: HASH
