@@ -1,0 +1,32 @@
+# serverless.yml
+service: model-routing
+
+provider:
+  name: aws
+  runtime: nodejs22.x
+  architecture: arm64
+  region: eu-central-1
+  memorySize: 512
+  timeout: 29
+  environment:
+    LIGHT_MODEL_ID: ${param:lightModelId}
+    HEAVY_MODEL_ID: ${param:heavyModelId}
+    MAX_TOKENS: "1024"
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action:
+            - bedrock:InvokeModel
+          Resource:
+            # Inference profiles in your account and the models behind them (also in other Regions)
+            - arn:aws:bedrock:*:${aws:accountId}:inference-profile/*
+            - arn:aws:bedrock:*::foundation-model/*
+
+functions:
+  ask:
+    handler: src/handler.handler
+    events:
+      - httpApi:
+          method: POST
+          path: /ask
