@@ -1,0 +1,48 @@
+# serverless.yml
+service: radverleih-agent-api
+frameworkVersion: '4'
+
+provider:
+  name: aws
+  runtime: nodejs22.x
+  architecture: arm64
+  region: eu-central-1
+  memorySize: 256
+  logRetentionInDays: 14
+  httpApi:
+    authorizers:
+      svidAuthorizer:
+        type: request
+        functionName: svidAuthorizer
+        identitySource: $request.header.Authorization
+        enableSimpleResponses: true
+        payloadVersion: '2.0'
+        resultTtlInSeconds: 0
+
+params:
+  default:
+    # Issuer URL from the IAM console (provider > Outbound signer)
+    svidIssuer: https://ENDPOINT-ID.workloads.tokens.sts.global.api.aws
+    # Audience you enter for the gateway target
+    svidAudience: https://radverleih-api.example.com
+    # Comma-separated list of allowed SPIFFE identifiers or patterns ending in /*
+    allowedSubjects: spiffe://111122223333.aws.internal/eu-central-1/bedrock-agentcore/gateway/radverleih-tools/*
+
+functions:
+  svidAuthorizer:
+    handler: src/authorizer.handler
+    timeout: 5
+    environment:
+      SVID_ISSUER: ${param:svidIssuer}
+      SVID_AUDIENCE: ${param:svidAudience}
+      ALLOWED_SUBJECTS: ${param:allowedSubjects}
+
+  availability:
+    handler: src/availability.handler
+    timeout: 5
+    events:
+      - httpApi:
+          method: GET
+          path: /bikes/availability
+          authorizer:
+            name: svidAuthorizer
