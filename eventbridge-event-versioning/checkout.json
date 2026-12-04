@@ -1,0 +1,8 @@
+{
+  "orderId": "o-100",
+  "customerId": "c-42",
+  "loyaltyTier": "silver",
+  "amountCents": 12480,
+  "currency": "EUR",
+  "items": [{ "isbn": "9783161484100", "quantity": 2 }]
+}

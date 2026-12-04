@@ -1,0 +1,8 @@
+[
+  {
+    "EventBusName": "bookstore-orders",
+    "Source": "bookstore.orders",
+    "DetailType": "OrderPlaced",
+    "Detail": "{\"orderId\":\"o-099\",\"customerId\":\"c-7\",\"totalCents\":2490,\"items\":[{\"isbn\":\"9783161484100\",\"quantity\":1}]}"
+  }
+]
