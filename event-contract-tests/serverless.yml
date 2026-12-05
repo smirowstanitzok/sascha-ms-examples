@@ -1,0 +1,37 @@
+# serverless.yml
+service: buchladen-orders
+frameworkVersion: "4"
+
+provider:
+  name: aws
+  runtime: nodejs22.x
+  region: eu-central-1
+  environment:
+    EVENT_BUS_NAME: !Ref OrdersBus
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action: events:PutEvents
+          Resource: !GetAtt OrdersBus.Arn
+
+functions:
+  publishOrderPlaced:
+    handler: src/publish-order-placed.handler
+  shippingOrderPlaced:
+    handler: consumers/shipping/handle-order-placed.handler
+    events:
+      - eventBridge:
+          eventBus: !GetAtt OrdersBus.Arn
+          pattern:
+            source:
+              - buchladen.orders
+            detail-type:
+              - OrderPlaced
+
+resources:
+  Resources:
+    OrdersBus:
+      Type: AWS::Events::EventBus
+      Properties:
+        Name: buchladen-orders

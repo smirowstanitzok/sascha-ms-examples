@@ -1,0 +1,29 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://example.org/contracts/invoicing/order-placed.json",
+  "title": "OrderPlaced – what invoicing needs",
+  "type": "object",
+  "required": ["orderId", "placedAt", "customer", "items", "totalCents", "currency"],
+  "properties": {
+    "orderId": { "type": "string", "minLength": 1 },
+    "placedAt": { "type": "string", "format": "date-time" },
+    "customer": {
+      "type": "object",
+      "required": ["customerId"],
+      "properties": { "customerId": { "type": "string" } }
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["unitPriceCents", "quantity"],
+        "properties": {
+          "unitPriceCents": { "type": "integer", "minimum": 0 },
+          "quantity": { "type": "integer", "minimum": 1 }
+        }
+      }
+    },
+    "totalCents": { "type": "integer", "minimum": 0 },
+    "currency": { "enum": ["EUR"] }
+  }
+}

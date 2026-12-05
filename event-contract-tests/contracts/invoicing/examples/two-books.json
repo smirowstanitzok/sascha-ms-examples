@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "orderId": "ord-1002",
+  "placedAt": "2026-12-05T10:00:00.000Z",
+  "customer": { "customerId": "cus-7", "email": "kunde@example.org" },
+  "items": [
+    { "isbn": "9783000000024", "title": "Backyard Gardening", "quantity": 2, "unitPriceCents": 1800 },
+    { "isbn": "9783000000031", "title": "Murder by the Canal", "quantity": 1, "unitPriceCents": 1200 }
+  ],
+  "totalCents": 4800,
+  "currency": "EUR",
+  "shippingAddress": {
+    "name": "Jonas Beispiel",
+    "street": "Am Wall 12",
+    "postalCode": "28195",
+    "city": "Bremen",
+    "country": "DE"
+  },
+  "giftWrap": false
+}

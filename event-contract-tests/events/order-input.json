@@ -1,0 +1,16 @@
+{
+  "orderId": "ord-3001",
+  "customerId": "cus-9",
+  "customerEmail": "leser@example.org",
+  "lines": [
+    { "isbn": "9783000000017", "title": "Cooking in a Hurry", "quantity": 2, "unitPriceCents": 2400 }
+  ],
+  "shippingAddress": {
+    "name": "Mia Muster",
+    "street": "Lindenweg 3",
+    "postalCode": "20095",
+    "city": "Hamburg",
+    "country": "DE"
+  },
+  "giftWrap": true
+}
