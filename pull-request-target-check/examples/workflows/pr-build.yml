@@ -1,0 +1,30 @@
+# .github/workflows/pr-build.yml
+# Runs untrusted pull request code: read-only token, no secrets
+name: pr-build
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm test -- --coverage > coverage.txt
+      - name: Save results as data
+        run: |
+          mkdir -p result
+          echo "${{ github.event.pull_request.number }}" > result/pr-number
+          tail -n 5 coverage.txt > result/summary.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pr-result
+          path: result/
+          retention-days: 3

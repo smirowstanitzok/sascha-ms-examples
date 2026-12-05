@@ -1,0 +1,16 @@
+# .github/workflows/labeler.yml
+# Legitimate use: only reads metadata, never checks out PR code
+name: labeler
+on:
+  pull_request_target:
+    types: [opened, synchronize]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/labeler@v7

@@ -1,0 +1,21 @@
+{
+  "name": "pull-request-target-check",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Small heuristic scanner for GitHub Actions workflows that use pull_request_target",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "scan": "node src/cli.ts",
+    "scan:examples": "node src/cli.ts examples/risky",
+    "test": "node --test test/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "yaml": "2.9.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.9.0"
+  }
+}

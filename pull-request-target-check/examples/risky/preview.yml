@@ -1,0 +1,16 @@
+# examples/risky/preview.yml
+# DO NOT COPY: the classic pwn request, kept here only as scanner input.
+# It checks out fork code and builds it with secrets in reach.
+name: preview
+on: pull_request_target
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: npm ci && npm run build
+        env:
+          DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}

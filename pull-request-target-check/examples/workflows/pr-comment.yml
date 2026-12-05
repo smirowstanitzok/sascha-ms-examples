@@ -1,0 +1,42 @@
+# .github/workflows/pr-comment.yml
+# Privileged part: may write comments, but never executes PR code
+name: pr-comment
+on:
+  workflow_run:
+    workflows: [pr-build]
+    types: [completed]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  comment:
+    if: >
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: pr-result
+          path: ${{ runner.temp }}/pr-result
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+      - name: Validate and comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESULT_DIR: ${{ runner.temp }}/pr-result
+        run: |
+          PR=$(cat "$RESULT_DIR/pr-number")
+          if ! [[ "$PR" =~ ^[0-9]+$ ]]; then
+            echo "Invalid PR number" >&2
+            exit 1
+          fi
+          {
+            echo "### Test coverage"
+            echo '```'
+            head -c 2000 "$RESULT_DIR/summary.txt"
+            echo '```'
+          } > "$RUNNER_TEMP/comment.md"
+          gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/comment.md"
