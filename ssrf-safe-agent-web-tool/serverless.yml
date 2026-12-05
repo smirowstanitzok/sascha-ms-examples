@@ -1,0 +1,37 @@
+# serverless.yml
+service: library-web-tool
+frameworkVersion: '4'
+
+provider:
+  name: aws
+  runtime: nodejs24.x
+  architecture: arm64
+  region: eu-central-1
+  memorySize: 512
+  timeout: 15
+  logRetentionInDays: 14
+  environment:
+    MODEL_ID: ${param:modelId}
+  iam:
+    role:
+      statements:
+        # Converse needs bedrock:InvokeModel on the model AND on the (default) project.
+        - Effect: Allow
+          Action:
+            - bedrock:InvokeModel
+          Resource:
+            - arn:aws:bedrock:*::foundation-model/*
+            - arn:aws:bedrock:*:${aws:accountId}:inference-profile/*
+            - arn:aws:bedrock:*:${aws:accountId}:project/*
+
+functions:
+  linkPreview:
+    handler: src/handlers/link-preview.handler
+    timeout: 10
+    events:
+      - httpApi:
+          path: /preview
+          method: post
+  askLibrarian:
+    handler: src/handlers/ask-librarian.handler
+    timeout: 60
