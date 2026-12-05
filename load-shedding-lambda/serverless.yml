@@ -1,0 +1,49 @@
+# serverless.yml
+service: ticketshop-load-shedding
+frameworkVersion: '3'
+
+plugins:
+  - serverless-esbuild
+  - serverless-api-gateway-throttling
+
+provider:
+  name: aws
+  runtime: nodejs22.x
+  architecture: arm64
+  region: eu-central-1
+  memorySize: 512
+  timeout: 10
+  environment:
+    INVENTORY_URL: https://inventory.example.com
+    TARGET_LATENCY_MS: '300'
+    EXPECTED_WORK_MS: '400'
+
+custom:
+  esbuild:
+    bundle: true
+    minify: false
+    target: node22
+  # Layer 1: limit for the whole stage, far below the account limit
+  apiGatewayThrottling:
+    maxRequestsPerSecond: 300
+    maxConcurrentRequests: 150
+
+functions:
+  api:
+    handler: src/handler.handler
+    # Layer 2: hard upper bound for concurrent executions
+    reservedConcurrency: 60
+    events:
+      - http:
+          path: checkout
+          method: post
+      - http:
+          path: events/{id}/seats
+          method: get
+      - http:
+          path: recommendations
+          method: get
+          # Recommendations get their own, smaller limit
+          throttling:
+            maxRequestsPerSecond: 50
+            maxConcurrentRequests: 25

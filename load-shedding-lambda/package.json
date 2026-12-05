@@ -1,0 +1,23 @@
+{
+  "name": "load-shedding-lambda",
+  "version": "1.0.0",
+  "description": "Load shedding for a Lambda API with priorities, deadlines and API Gateway throttling",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "package": "serverless package",
+    "deploy": "serverless deploy"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "^8.10.164",
+    "@types/node": "^26.6.11",
+    "esbuild": "^0.28.2",
+    "serverless": "^3.40.0",
+    "serverless-api-gateway-throttling": "^2.0.3",
+    "serverless-esbuild": "^1.60.0",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  },
+  "private": true,
+  "type": "module"
+}
