@@ -1,0 +1,40 @@
+{
+  "TransitionDefaultMinimumObjectSize": "all_storage_classes_128K",
+  "Rules": [
+    {
+      "ID": "temp-uploads-expire",
+      "Status": "Enabled",
+      "Filter": { "Prefix": "uploads/tmp/" },
+      "Expiration": { "Days": 1 }
+    },
+    {
+      "ID": "scans-archive",
+      "Status": "Enabled",
+      "Filter": { "Prefix": "scans/" },
+      "Transitions": [
+        { "Days": 60, "StorageClass": "GLACIER_IR" },
+        { "Days": 365, "StorageClass": "DEEP_ARCHIVE" }
+      ],
+      "NoncurrentVersionExpiration": { "NoncurrentDays": 30, "NewerNoncurrentVersions": 3 }
+    },
+    {
+      "ID": "exports-expire",
+      "Status": "Enabled",
+      "Filter": { "Prefix": "exports/" },
+      "Expiration": { "Days": 30 }
+    },
+    {
+      "ID": "logs-expire",
+      "Status": "Enabled",
+      "Filter": { "Prefix": "logs/" },
+      "Expiration": { "Days": 400 }
+    },
+    {
+      "ID": "cleanup",
+      "Status": "Enabled",
+      "Filter": {},
+      "Expiration": { "ExpiredObjectDeleteMarker": true },
+      "AbortIncompleteMultipartUpload": { "DaysAfterInitiation": 7 }
+    }
+  ]
+}

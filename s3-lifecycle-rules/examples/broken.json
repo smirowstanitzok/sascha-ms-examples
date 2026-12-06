@@ -1,0 +1,20 @@
+{
+  "Rules": [
+    {
+      "ID": "reports",
+      "Status": "Enabled",
+      "Filter": { "Prefix": "/reports/" },
+      "Transitions": [
+        { "Days": 7, "StorageClass": "STANDARD_IA" },
+        { "Days": 20, "StorageClass": "GLACIER_IR" }
+      ],
+      "Expiration": { "Days": 60 }
+    },
+    {
+      "ID": "thumbnails",
+      "Status": "Enabled",
+      "Filter": { "ObjectSizeGreaterThan": 0 },
+      "Transitions": [{ "Days": 90, "StorageClass": "GLACIER" }]
+    }
+  ]
+}

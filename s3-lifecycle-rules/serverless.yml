@@ -1,0 +1,67 @@
+# serverless.yml
+service: library-media
+
+frameworkVersion: '3'
+
+provider:
+  name: aws
+  runtime: nodejs22.x
+  region: eu-central-1
+  stage: ${opt:stage, 'dev'}
+
+resources:
+  Resources:
+    MediaBucket:
+      Type: AWS::S3::Bucket
+      Properties:
+        VersioningConfiguration:
+          Status: Enabled
+        PublicAccessBlockConfiguration:
+          BlockPublicAcls: true
+          BlockPublicPolicy: true
+          IgnorePublicAcls: true
+          RestrictPublicBuckets: true
+        BucketEncryption:
+          ServerSideEncryptionConfiguration:
+            - ServerSideEncryptionByDefault:
+                SSEAlgorithm: AES256
+        LifecycleConfiguration:
+          TransitionDefaultMinimumObjectSize: all_storage_classes_128K
+          Rules:
+            # Temporary uploads: gone after one day
+            - Id: temp-uploads-expire
+              Status: Enabled
+              Prefix: uploads/tmp/
+              ExpirationInDays: 1
+            # Book scans: Glacier Instant Retrieval after 60 days, Deep Archive after one year
+            - Id: scans-archive
+              Status: Enabled
+              Prefix: scans/
+              Transitions:
+                - StorageClass: GLACIER_IR
+                  TransitionInDays: 60
+                - StorageClass: DEEP_ARCHIVE
+                  TransitionInDays: 365
+              NoncurrentVersionExpiration:
+                NoncurrentDays: 30
+                NewerNoncurrentVersions: 3
+            # Generated exports: deleted after 30 days
+            - Id: exports-expire
+              Status: Enabled
+              Prefix: exports/
+              ExpirationInDays: 30
+            # Access logs: small files, no transition, just delete after 400 days
+            - Id: logs-expire
+              Status: Enabled
+              Prefix: logs/
+              ExpirationInDays: 400
+            # Whole bucket: abort stuck uploads, remove orphaned delete markers
+            - Id: cleanup
+              Status: Enabled
+              ExpiredObjectDeleteMarker: true
+              AbortIncompleteMultipartUpload:
+                DaysAfterInitiation: 7
+
+  Outputs:
+    MediaBucketName:
+      Value: !Ref MediaBucket
