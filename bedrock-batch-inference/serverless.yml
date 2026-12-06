@@ -2,6 +2,12 @@
 service: bookshop-review-batch
 frameworkVersion: '4'
 
+custom:
+  # Claude 3 Haiku reached end of life on Bedrock in eu-central-1 (10 Sep 2026).
+  # Claude Haiku 4.5 runs batch jobs only via a cross-Region inference profile.
+  modelId: ${param:modelId, 'eu.anthropic.claude-haiku-4-5-20251001-v1:0'}
+  foundationModelId: ${param:foundationModelId, 'anthropic.claude-haiku-4-5-20251001-v1:0'}
+
 provider:
   name: aws
   runtime: nodejs22.x
@@ -11,7 +17,7 @@ provider:
   environment:
     DATA_BUCKET: !Ref DataBucket
     BATCH_ROLE_ARN: !GetAtt BatchInferenceRole.Arn
-    MODEL_ID: ${param:modelId, 'anthropic.claude-3-haiku-20240307-v1:0'}
+    MODEL_ID: ${self:custom.modelId}
     MIN_RECORDS: '100'
   iam:
     role:
@@ -96,3 +102,11 @@ resources:
                 - Effect: Allow
                   Action: s3:ListBucket
                   Resource: !GetAtt DataBucket.Arn
+                # Inference profile in this Region plus the model in every destination Region
+                - Effect: Allow
+                  Action: bedrock:InvokeModel
+                  Resource:
+                    - !Join
+                      - ':'
+                      - [arn:aws:bedrock, !Ref AWS::Region, !Ref AWS::AccountId, 'inference-profile/${self:custom.modelId}']
+                    - 'arn:aws:bedrock:*::foundation-model/${self:custom.foundationModelId}'

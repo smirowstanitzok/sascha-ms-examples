@@ -22,9 +22,13 @@ A fictional bookshop classifies the previous day's reviews every night with Amaz
 ```bash
 npm install
 npm test
-serverless deploy --param="modelId=<your-model-id>"
+serverless deploy
+# or with another model: inference profile ID plus the model ID behind it
+serverless deploy --param="modelId=<inference-profile-id>" --param="foundationModelId=<model-id>"
 serverless invoke -f submitBatch
 ```
+
+The default model is Claude Haiku 4.5 via the EU inference profile `eu.anthropic.claude-haiku-4-5-20251001-v1:0` (Claude 3 Haiku reached end of life on Bedrock in most Regions on 10 Sep 2026). The Bedrock service role may call `bedrock:InvokeModel` on the profile and on the model in all destination Regions.
 
 Check the quota “Minimum number of records per batch inference job” for your model in Service Quotas and adjust `MIN_RECORDS`.
 
