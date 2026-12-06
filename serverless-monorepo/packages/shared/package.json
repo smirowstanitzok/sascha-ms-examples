@@ -1,0 +1,13 @@
+{
+  "name": "@radverleih/shared",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p .",
+    "test": "node --test src/validation.test.ts"
+  }
+}

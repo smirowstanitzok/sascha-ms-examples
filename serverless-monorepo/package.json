@@ -1,0 +1,15 @@
+{
+  "name": "radverleih",
+  "private": true,
+  "workspaces": ["packages/*", "services/*"],
+  "scripts": {
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "deploy": "serverless deploy"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "^8.10.152",
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.3"
+  }
+}

@@ -1,0 +1,10 @@
+# serverless-compose.yml
+services:
+  bikes:
+    path: services/bikes
+
+  rentals:
+    path: services/rentals
+    params:
+      bikesTableName: ${bikes.BikesTableName}
+      bikesTableArn: ${bikes.BikesTableArn}

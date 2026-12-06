@@ -1,0 +1,44 @@
+# services/bikes/serverless.yml
+service: radverleih-bikes
+frameworkVersion: "4"
+
+provider:
+  name: aws
+  runtime: nodejs24.x
+  architecture: arm64
+  region: eu-central-1
+  environment:
+    BIKES_TABLE: !Ref BikesTable
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action:
+            - dynamodb:GetItem
+          Resource: !GetAtt BikesTable.Arn
+
+functions:
+  getBike:
+    handler: src/handler.getBike
+    events:
+      - httpApi:
+          method: GET
+          path: /bikes/{bikeId}
+
+resources:
+  Resources:
+    BikesTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        BillingMode: PAY_PER_REQUEST
+        AttributeDefinitions:
+          - AttributeName: bikeId
+            AttributeType: S
+        KeySchema:
+          - AttributeName: bikeId
+            KeyType: HASH
+  Outputs:
+    BikesTableName:
+      Value: !Ref BikesTable
+    BikesTableArn:
+      Value: !GetAtt BikesTable.Arn

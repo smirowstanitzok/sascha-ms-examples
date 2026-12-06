@@ -1,0 +1,44 @@
+# services/rentals/serverless.yml
+service: radverleih-rentals
+frameworkVersion: "4"
+
+provider:
+  name: aws
+  runtime: nodejs24.x
+  architecture: arm64
+  region: eu-central-1
+  environment:
+    BIKES_TABLE: ${param:bikesTableName}
+    RENTALS_TABLE: !Ref RentalsTable
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action:
+            - dynamodb:GetItem
+          Resource: ${param:bikesTableArn}
+        - Effect: Allow
+          Action:
+            - dynamodb:PutItem
+          Resource: !GetAtt RentalsTable.Arn
+
+functions:
+  createRental:
+    handler: src/handler.createRental
+    events:
+      - httpApi:
+          method: POST
+          path: /rentals
+
+resources:
+  Resources:
+    RentalsTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        BillingMode: PAY_PER_REQUEST
+        AttributeDefinitions:
+          - AttributeName: rentalId
+            AttributeType: S
+        KeySchema:
+          - AttributeName: rentalId
+            KeyType: HASH
