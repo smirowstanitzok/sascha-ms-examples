@@ -1,0 +1,25 @@
+{
+  "name": "api-gateway-step-functions",
+  "version": "1.0.0",
+  "private": true,
+  "description": "API Gateway calls an Express Step Functions workflow directly (StartSyncExecution) – example for sascha-ms.de",
+  "scripts": {
+    "build": "tsc --noEmit",
+    "test": "vitest run",
+    "synth": "cdk synth",
+    "deploy": "cdk deploy"
+  },
+  "dependencies": {
+    "aws-cdk-lib": "^2.278.0",
+    "constructs": "^10.8.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "aws-cdk": "^2.1149.0",
+    "jsonata": "^2.3.1",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "velocityjs": "^2.1.7",
+    "vitest": "^5.1.2"
+  }
+}

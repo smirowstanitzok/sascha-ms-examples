@@ -1,0 +1,53 @@
+{
+  "Comment": "Bike rental: check availability and calculate a price",
+  "QueryLanguage": "JSONata",
+  "StartAt": "LoadOffer",
+  "States": {
+    "LoadOffer": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::dynamodb:getItem",
+      "Arguments": {
+        "TableName": "${TableName}",
+        "Key": {
+          "stationId": { "S": "{% $states.input.body.stationId %}" },
+          "bikeType": { "S": "{% $states.input.body.bikeType %}" }
+        }
+      },
+      "Assign": {
+        "request": "{% $states.input.body %}",
+        "offer": "{% $exists($states.result.Item) ? $states.result.Item : null %}"
+      },
+      "Next": "CheckAvailability"
+    },
+    "CheckAvailability": {
+      "Type": "Choice",
+      "Choices": [
+        { "Condition": "{% $offer = null %}", "Next": "UnknownStation" },
+        { "Condition": "{% $number($offer.available.N) < 1 %}", "Next": "BikeUnavailable" }
+      ],
+      "Default": "CalculatePrice"
+    },
+    "CalculatePrice": {
+      "Type": "Pass",
+      "Output": {
+        "stationId": "{% $request.stationId %}",
+        "bikeType": "{% $request.bikeType %}",
+        "hours": "{% $request.hours %}",
+        "priceCents": "{% $min([$request.hours * $number($offer.hourlyCents.N), $ceil($request.hours / 24) * $number($offer.dayCents.N)]) %}",
+        "currency": "EUR",
+        "available": "{% $number($offer.available.N) %}"
+      },
+      "End": true
+    },
+    "UnknownStation": {
+      "Type": "Fail",
+      "Error": "UnknownStation",
+      "Cause": "No offer for this station and bike type"
+    },
+    "BikeUnavailable": {
+      "Type": "Fail",
+      "Error": "BikeUnavailable",
+      "Cause": "All bikes of this type are rented out"
+    }
+  }
+}
