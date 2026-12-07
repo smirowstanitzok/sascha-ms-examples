@@ -1,0 +1,211 @@
+# serverless.yml
+service: race-registration
+frameworkVersion: "4"
+
+provider:
+  name: aws
+  runtime: nodejs24.x
+  architecture: arm64
+  region: eu-central-1
+  memorySize: 256
+  logRetentionInDays: 14
+  environment:
+    TABLE: { Ref: RegistrationsTable }
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action: dynamodb:PutItem
+          Resource: { "Fn::GetAtt": [RegistrationsTable, Arn] }
+
+functions:
+  processRegistration:
+    handler: src/handler.handler
+    timeout: 20
+    events:
+      - sqs:
+          arn: { "Fn::GetAtt": [RegistrationsQueue, Arn] }
+          batchSize: 10
+          maximumBatchingWindow: 5
+          maximumConcurrency: 5
+          functionResponseType: ReportBatchItemFailures
+
+resources:
+  Resources:
+    # --- Storage: queue, dead letter queue, table ------------------------
+    RegistrationsDlq:
+      Type: AWS::SQS::Queue
+      Properties:
+        MessageRetentionPeriod: 1209600
+        SqsManagedSseEnabled: true
+
+    RegistrationsQueue:
+      Type: AWS::SQS::Queue
+      Properties:
+        VisibilityTimeout: 120
+        MessageRetentionPeriod: 345600
+        SqsManagedSseEnabled: true
+        RedrivePolicy:
+          deadLetterTargetArn: { "Fn::GetAtt": [RegistrationsDlq, Arn] }
+          maxReceiveCount: 5
+
+    RegistrationsTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        BillingMode: PAY_PER_REQUEST
+        AttributeDefinitions:
+          - { AttributeName: email, AttributeType: S }
+        KeySchema:
+          - { AttributeName: email, KeyType: HASH }
+        PointInTimeRecoverySpecification:
+          PointInTimeRecoveryEnabled: true
+
+    # --- Role that API Gateway uses to write to the queue ----------------
+    ApiSqsRole:
+      Type: AWS::IAM::Role
+      Properties:
+        AssumeRolePolicyDocument:
+          Version: "2012-10-17"
+          Statement:
+            - Effect: Allow
+              Principal: { Service: apigateway.amazonaws.com }
+              Action: sts:AssumeRole
+        Policies:
+          - PolicyName: send-only
+            PolicyDocument:
+              Version: "2012-10-17"
+              Statement:
+                - Effect: Allow
+                  Action: sqs:SendMessage
+                  Resource: { "Fn::GetAtt": [RegistrationsQueue, Arn] }
+
+    # --- REST API with validation and SQS integration --------------------
+    RegistrationApi:
+      Type: AWS::ApiGateway::RestApi
+      Properties:
+        Name: race-registration-${sls:stage}
+        EndpointConfiguration: { Types: [REGIONAL] }
+
+    RegistrationsResource:
+      Type: AWS::ApiGateway::Resource
+      Properties:
+        RestApiId: { Ref: RegistrationApi }
+        ParentId: { "Fn::GetAtt": [RegistrationApi, RootResourceId] }
+        PathPart: registrations
+
+    RegistrationModel:
+      Type: AWS::ApiGateway::Model
+      Properties:
+        RestApiId: { Ref: RegistrationApi }
+        Name: Registration
+        ContentType: application/json
+        Schema:
+          $schema: "http://json-schema.org/draft-04/schema#"
+          type: object
+          additionalProperties: false
+          required: [name, email, distance]
+          properties:
+            name: { type: string, minLength: 2, maxLength: 80 }
+            email: { type: string, maxLength: 254, pattern: "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$" }
+            distance: { type: string, enum: ["5km", "10km"] }
+            club: { type: string, maxLength: 80 }
+
+    BodyValidator:
+      Type: AWS::ApiGateway::RequestValidator
+      Properties:
+        RestApiId: { Ref: RegistrationApi }
+        Name: body-only
+        ValidateRequestBody: true
+        ValidateRequestParameters: false
+
+    RegistrationPost:
+      Type: AWS::ApiGateway::Method
+      Properties:
+        RestApiId: { Ref: RegistrationApi }
+        ResourceId: { Ref: RegistrationsResource }
+        HttpMethod: POST
+        AuthorizationType: NONE
+        RequestValidatorId: { Ref: BodyValidator }
+        RequestModels:
+          application/json: { Ref: RegistrationModel }
+        Integration:
+          Type: AWS
+          IntegrationHttpMethod: POST
+          Credentials: { "Fn::GetAtt": [ApiSqsRole, Arn] }
+          Uri:
+            "Fn::Join":
+              - ""
+              - - "arn:aws:apigateway:"
+                - { Ref: "AWS::Region" }
+                - ":sqs:path/"
+                - { Ref: "AWS::AccountId" }
+                - "/"
+                - { "Fn::GetAtt": [RegistrationsQueue, QueueName] }
+          PassthroughBehavior: NEVER
+          RequestParameters:
+            integration.request.header.Content-Type: "'application/x-www-form-urlencoded'"
+          RequestTemplates:
+            application/json: >-
+              Action=SendMessage&MessageBody=$util.urlEncode($input.body)&MessageAttribute.1.Name=registrationId&MessageAttribute.1.Value.DataType=String&MessageAttribute.1.Value.StringValue=$context.requestId
+          IntegrationResponses:
+            - StatusCode: "202"
+              ResponseTemplates:
+                application/json: '{"registrationId":"$context.requestId","status":"accepted"}'
+            - StatusCode: "500"
+              SelectionPattern: "4\\d{2}"
+              ResponseTemplates:
+                application/json: '{"error":"The registration could not be stored right now."}'
+            - StatusCode: "503"
+              SelectionPattern: "5\\d{2}"
+              ResponseParameters:
+                method.response.header.Retry-After: "'5'"
+              ResponseTemplates:
+                application/json: '{"error":"Please try again in a few seconds."}'
+        MethodResponses:
+          - StatusCode: "202"
+          - StatusCode: "500"
+          - StatusCode: "503"
+            ResponseParameters:
+              method.response.header.Retry-After: true
+
+    InvalidBody:
+      Type: AWS::ApiGateway::GatewayResponse
+      Properties:
+        RestApiId: { Ref: RegistrationApi }
+        ResponseType: BAD_REQUEST_BODY
+        StatusCode: "400"
+        ResponseTemplates:
+          application/json: '{"error":"Please check your input: name, email and distance (5km or 10km) are required."}'
+
+    # Bump the name (V2, V3 ...) whenever you change the method or templates,
+    # otherwise the old configuration stays live.
+    RegistrationDeploymentV1:
+      Type: AWS::ApiGateway::Deployment
+      DependsOn: [RegistrationPost, InvalidBody]
+      Properties:
+        RestApiId: { Ref: RegistrationApi }
+
+    RegistrationStage:
+      Type: AWS::ApiGateway::Stage
+      Properties:
+        RestApiId: { Ref: RegistrationApi }
+        DeploymentId: { Ref: RegistrationDeploymentV1 }
+        StageName: ${sls:stage}
+        MethodSettings:
+          - ResourcePath: "/*"
+            HttpMethod: "*"
+            ThrottlingRateLimit: 50
+            ThrottlingBurstLimit: 100
+
+  Outputs:
+    RegistrationUrl:
+      Value:
+        "Fn::Join":
+          - ""
+          - - "https://"
+            - { Ref: RegistrationApi }
+            - ".execute-api."
+            - { Ref: "AWS::Region" }
+            - ".amazonaws.com/${sls:stage}/registrations"
+    DlqUrl:
+      Value: { Ref: RegistrationsDlq }
