@@ -1,0 +1,8 @@
+{
+  "rentalId": "R-1001",
+  "customer": { "tier": "member" },
+  "bike": { "type": "ebike" },
+  "startedAt": "2026-12-08T09:20:30Z",
+  "returnedAt": "2026-12-08T10:00:00Z",
+  "extras": [{ "name": "helmet", "priceCents": 200 }]
+}

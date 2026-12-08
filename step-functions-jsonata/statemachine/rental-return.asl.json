@@ -1,0 +1,92 @@
+{
+  "Comment": "Bike rental: bill a returned bike",
+  "QueryLanguage": "JSONata",
+  "StartAt": "PrepareRental",
+  "States": {
+    "PrepareRental": {
+      "Type": "Pass",
+      "Assign": {
+        "rentalId": "{% $states.input.rentalId %}",
+        "minutes": "{% $ceil(($toMillis($states.input.returnedAt) - $toMillis($states.input.startedAt)) / 60000) %}",
+        "freeMinutes": "{% $states.input.customer.tier = 'member' ? 15 : 0 %}",
+        "centsPerMinute": "{% $lookup({'city': 15, 'ebike': 25}, $states.input.bike.type) %}"
+      },
+      "Output": "{% $states.input %}",
+      "Next": "CalculatePrice"
+    },
+    "CalculatePrice": {
+      "Type": "Pass",
+      "Output": {
+        "rentalId": "{% $rentalId %}",
+        "minutes": "{% $minutes %}",
+        "bikeType": "{% $states.input.bike.type %}",
+        "extras": "{% [$states.input.extras.name] %}",
+        "rideCents": "{% $max([0, $minutes - $freeMinutes]) * $centsPerMinute %}",
+        "extrasCents": "{% $sum([$states.input.extras.priceCents]) %}",
+        "totalCents": "{% $max([0, $minutes - $freeMinutes]) * $centsPerMinute + $sum([$states.input.extras.priceCents]) %}",
+        "damageReported": "{% $states.input.damageReported = true %}",
+        "status": "BILLED"
+      },
+      "Next": "CheckDamage"
+    },
+    "CheckDamage": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Condition": "{% $states.input.damageReported %}",
+          "Next": "MarkForReview"
+        }
+      ],
+      "Default": "SaveInvoice"
+    },
+    "MarkForReview": {
+      "Type": "Pass",
+      "Output": "{% $merge([$states.input, {'status': 'REVIEW'}]) %}",
+      "Next": "SaveInvoice"
+    },
+    "SaveInvoice": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::dynamodb:putItem",
+      "Arguments": {
+        "TableName": "${InvoiceTable}",
+        "Item": {
+          "pk": { "S": "{% 'RENTAL#' & $rentalId %}" },
+          "totalCents": { "N": "{% $string($states.input.totalCents) %}" },
+          "status": { "S": "{% $states.input.status %}" },
+          "extras": { "L": "{% [$states.input.extras.{'S': $}] %}" },
+          "billedAt": { "S": "{% $states.context.State.EnteredTime %}" }
+        }
+      },
+      "Output": {
+        "rentalId": "{% $rentalId %}",
+        "totalCents": "{% $states.input.totalCents %}",
+        "status": "{% $states.input.status %}"
+      },
+      "Retry": [
+        {
+          "ErrorEquals": ["States.TaskFailed"],
+          "IntervalSeconds": 1,
+          "MaxAttempts": 2,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "Output": {
+            "rentalId": "{% $rentalId %}",
+            "status": "FAILED",
+            "error": "{% $states.errorOutput.Error %}"
+          },
+          "Next": "MarkFailed"
+        }
+      ],
+      "End": true
+    },
+    "MarkFailed": {
+      "Type": "Pass",
+      "Output": "{% $states.input %}",
+      "End": true
+    }
+  }
+}
