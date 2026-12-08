@@ -1,0 +1,23 @@
+{
+  "name": "lambda-csv-import",
+  "version": "1.0.0",
+  "scripts": {
+    "test": "node --test test/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "memory-test": "node scripts/memory-test.ts"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.1186.0",
+    "@aws-sdk/client-s3": "^3.1186.0",
+    "@aws-sdk/lib-dynamodb": "^3.1186.0",
+    "csv-parse": "^7.0.3"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "^8.10.164",
+    "@types/node": "^24.19.4",
+    "typescript": "^7.0.2"
+  },
+  "type": "module",
+  "private": true
+}
