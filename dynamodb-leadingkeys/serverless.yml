@@ -1,0 +1,123 @@
+# serverless.yml
+service: vereinsplattform
+frameworkVersion: '4'
+
+provider:
+  name: aws
+  runtime: nodejs24.x
+  region: eu-central-1
+  architecture: arm64
+  memorySize: 512
+  timeout: 10
+  environment:
+    TABLE_NAME: !Ref ClubDataTable
+    TENANT_DATA_ROLE_ARN: !GetAtt TenantDataRole.Arn
+  iam:
+    role:
+      statements:
+        # The Lambda role itself gets NO access to the table.
+        # It may only assume the tenant role and tag the session.
+        - Effect: Allow
+          Action:
+            - sts:AssumeRole
+            - sts:TagSession
+          Resource:
+            Fn::Sub: arn:aws:iam::${AWS::AccountId}:role/${self:service}-${sls:stage}-tenant-data
+  httpApi:
+    authorizers:
+      demoTenantAuthorizer:
+        type: request
+        functionName: authorizer
+        identitySource: $request.header.Authorization
+        enableSimpleResponses: true
+        payloadVersion: '2.0'
+        resultTtlInSeconds: 0
+
+functions:
+  authorizer:
+    handler: src/authorizer.handler
+    environment:
+      # Demo only: token -> tenant. Never store real tokens like this.
+      DEMO_TOKENS: '{"demo-token-adler":"sv-adler","demo-token-biber":"sv-biber"}'
+  listMembers:
+    handler: src/members.list
+    events:
+      - httpApi:
+          method: GET
+          path: /members
+          authorizer:
+            name: demoTenantAuthorizer
+  createMember:
+    handler: src/members.create
+    events:
+      - httpApi:
+          method: POST
+          path: /members
+          authorizer:
+            name: demoTenantAuthorizer
+  isolationCheck:
+    handler: src/isolation-check.handler
+
+resources:
+  Resources:
+    ClubDataTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        TableName: ${self:service}-${sls:stage}-club-data
+        BillingMode: PAY_PER_REQUEST
+        AttributeDefinitions:
+          - AttributeName: pk
+            AttributeType: S
+          - AttributeName: sk
+            AttributeType: S
+        KeySchema:
+          - AttributeName: pk
+            KeyType: HASH
+          - AttributeName: sk
+            KeyType: RANGE
+
+    TenantDataRole:
+      Type: AWS::IAM::Role
+      Properties:
+        RoleName: ${self:service}-${sls:stage}-tenant-data
+        AssumeRolePolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+            - Effect: Allow
+              Principal:
+                AWS: !GetAtt IamRoleLambdaExecution.Arn
+              Action: sts:AssumeRole
+            - Effect: Allow
+              Principal:
+                AWS: !GetAtt IamRoleLambdaExecution.Arn
+              Action: sts:TagSession
+              Condition:
+                StringLike:
+                  aws:RequestTag/tenantId: '?*'
+                ForAllValues:StringEquals:
+                  aws:TagKeys:
+                    - tenantId
+        Policies:
+          - PolicyName: tenant-items-only
+            PolicyDocument:
+              Version: '2012-10-17'
+              Statement:
+                - Effect: Allow
+                  Action:
+                    - dynamodb:GetItem
+                    - dynamodb:BatchGetItem
+                    - dynamodb:Query
+                    - dynamodb:PutItem
+                    - dynamodb:UpdateItem
+                    - dynamodb:DeleteItem
+                    - dynamodb:BatchWriteItem
+                    - dynamodb:ConditionCheckItem
+                  Resource:
+                    - !GetAtt ClubDataTable.Arn
+                  Condition:
+                    ForAllValues:StringEquals:
+                      dynamodb:LeadingKeys:
+                        # ${!...} keeps the IAM variable literal (see article)
+                        - Fn::Sub: TENANT#${!aws:PrincipalTag/tenantId}
+                    'Null':
+                      dynamodb:LeadingKeys: 'false'
