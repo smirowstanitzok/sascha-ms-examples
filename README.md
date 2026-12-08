@@ -6,6 +6,7 @@ Every folder is a small, self-contained project with its own `README.md`, `packa
 
 | Example | Topic | Article |
 | --- | --- | --- |
+| [`step-functions-jsonata`](./step-functions-jsonata) | Serverless · Step Functions · JSONata · Variables · DynamoDB · TestState API · AWS CDK · Node.js test runner · TypeScript | [JSONata in Step Functions: a hands-on guide with tests](https://sascha-ms.de/en/jsonata-step-functions) · [DE](https://sascha-ms.de/2026/5284-jsonata-step-functions) |
 | [`dynamodb-leadingkeys`](./dynamodb-leadingkeys) | Serverless · DynamoDB · IAM · dynamodb:LeadingKeys · STS session tags · ABAC · Multi-tenant · Serverless Framework · Node.js test runner · TypeScript | [DynamoDB LeadingKeys: isolate tenant data with IAM](https://sascha-ms.de/en/dynamodb-leadingkeys) · [DE](https://sascha-ms.de/2026/5269-dynamodb-leadingkeys) |
 | [`ollama-embeddings-search`](./ollama-embeddings-search) | AI · Ollama · Embeddings · EmbeddingGemma · Semantic search · Cosine similarity · Node.js test runner · TypeScript | [Ollama embeddings: semantic search with TypeScript](https://sascha-ms.de/en/ollama-embeddings-semantic-search) · [DE](https://sascha-ms.de/2026/5234-embeddings-mit-ollama) |
 | [`serverless-monorepo`](./serverless-monorepo) | Serverless · Monorepo · npm workspaces · Serverless Compose · Lambda · DynamoDB · Serverless Framework · Node.js test runner · TypeScript | [Serverless monorepo with npm workspaces and TypeScript](https://sascha-ms.de/en/serverless-monorepo-npm-workspaces) · [DE](https://sascha-ms.de/2026/5092-serverless-monorepo) |
