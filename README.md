@@ -6,6 +6,7 @@ Every folder is a small, self-contained project with its own `README.md`, `packa
 
 | Example | Topic | Article |
 | --- | --- | --- |
+| [`ollama-embeddings-search`](./ollama-embeddings-search) | AI · Ollama · Embeddings · EmbeddingGemma · Semantic search · Cosine similarity · Node.js test runner · TypeScript | [Ollama embeddings: semantic search with TypeScript](https://sascha-ms.de/en/ollama-embeddings-semantic-search) · [DE](https://sascha-ms.de/2026/5234-embeddings-mit-ollama) |
 | [`serverless-monorepo`](./serverless-monorepo) | Serverless · Monorepo · npm workspaces · Serverless Compose · Lambda · DynamoDB · Serverless Framework · Node.js test runner · TypeScript | [Serverless monorepo with npm workspaces and TypeScript](https://sascha-ms.de/en/serverless-monorepo-npm-workspaces) · [DE](https://sascha-ms.de/2026/5092-serverless-monorepo) |
 | [`prompt-injection-tests`](./prompt-injection-tests) | AI agents · Prompt injection · Guardrails · Canary tokens · Amazon Bedrock Converse API · Node.js test runner · TypeScript | [Test Prompt Injection: Guardrail Tests for AI Agents](https://sascha-ms.de/en/test-prompt-injection-ai-agents) · [DE](https://sascha-ms.de/2026/5081-prompt-injection-testen) |
 | [`s3-lifecycle-rules`](./s3-lifecycle-rules) | Serverless · Amazon S3 · Lifecycle rules · Glacier · Versioning · Multipart uploads · Serverless Framework · AWS CDK · Vitest · TypeScript | [S3 lifecycle rules with Serverless Framework and CDK](https://sascha-ms.de/en/s3-lifecycle-rules) · [DE](https://sascha-ms.de/2026/5070-s3-lifecycle-regeln) |
