@@ -1,0 +1,8 @@
+{
+  "app": "npx tsx bin/app.ts",
+  "context": {
+    "jwtIssuer": "https://login.example.com/",
+    "jwtAudience": "vereinsheim-web",
+    "webOrigin": "https://app.example.com"
+  }
+}
