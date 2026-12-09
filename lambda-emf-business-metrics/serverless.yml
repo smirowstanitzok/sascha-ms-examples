@@ -1,0 +1,46 @@
+# serverless.yml
+service: bike-rental-metrics
+frameworkVersion: '4'
+
+provider:
+  name: aws
+  runtime: nodejs22.x
+  architecture: arm64
+  region: eu-central-1
+  memorySize: 256
+  logRetentionInDays: 14
+
+functions:
+  returnBike:
+    handler: src/return-bike.handler
+    events:
+      - httpApi:
+          method: post
+          path: /returns
+
+resources:
+  Resources:
+    AlarmTopic:
+      Type: AWS::SNS::Topic
+
+    NoReturnsAlarm:
+      Type: AWS::CloudWatch::Alarm
+      Properties:
+        AlarmDescription: Not a single bike return for an hour
+        Namespace: BikeRental
+        MetricName: RentalsCompleted
+        Dimensions:
+          - Name: service
+            Value: bike-rental
+        Statistic: Sum
+        Period: 3600
+        EvaluationPeriods: 1
+        Threshold: 1
+        ComparisonOperator: LessThanThreshold
+        TreatMissingData: breaching
+        AlarmActions:
+          - !Ref AlarmTopic
+
+  Outputs:
+    AlarmTopicArn:
+      Value: !Ref AlarmTopic
