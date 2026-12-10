@@ -1,0 +1,26 @@
+{
+  "name": "bedrock-model-switch",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit",
+    "test": "tsx --test test/*.test.ts",
+    "synth": "cdk synth"
+  },
+  "dependencies": {
+    "@aws-lambda-powertools/parameters": "^2.37.0",
+    "@aws-sdk/client-bedrock-runtime": "^3.1188.0",
+    "@aws-sdk/client-ssm": "^3.1188.0"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "^8.10.160",
+    "@types/node": "^24.0.0",
+    "aws-cdk": "^2.1149.0",
+    "aws-cdk-lib": "^2.278.0",
+    "constructs": "^10.4.2",
+    "esbuild": "^0.25.0",
+    "tsx": "^4.20.0",
+    "typescript": "^7.0.2"
+  }
+}
