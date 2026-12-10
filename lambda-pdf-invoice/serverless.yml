@@ -1,0 +1,60 @@
+# serverless.yml
+service: invoice-pdf
+frameworkVersion: '4'
+
+provider:
+  name: aws
+  runtime: nodejs24.x
+  architecture: arm64
+  region: eu-central-1
+  memorySize: 1024
+  timeout: 10
+  logRetentionInDays: 14
+  environment:
+    INVOICE_BUCKET: !Ref InvoiceBucket
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action:
+            - s3:GetObject
+            - s3:PutObject
+          Resource: !Sub '${InvoiceBucket.Arn}/invoices/*'
+        # Without ListBucket, HeadObject returns 403 instead of 404 for missing files
+        - Effect: Allow
+          Action: s3:ListBucket
+          Resource: !GetAtt InvoiceBucket.Arn
+          Condition:
+            StringLike:
+              s3:prefix: 'invoices/*'
+
+build:
+  esbuild:
+    minify: true
+
+functions:
+  createInvoicePdf:
+    handler: src/handler.handler
+    events:
+      - httpApi:
+          method: post
+          path: /invoices
+          authorizer:
+            type: aws_iam
+
+resources:
+  Resources:
+    InvoiceBucket:
+      Type: AWS::S3::Bucket
+      Properties:
+        PublicAccessBlockConfiguration:
+          BlockPublicAcls: true
+          BlockPublicPolicy: true
+          IgnorePublicAcls: true
+          RestrictPublicBuckets: true
+        BucketEncryption:
+          ServerSideEncryptionConfiguration:
+            - ServerSideEncryptionByDefault:
+                SSEAlgorithm: AES256
+        VersioningConfiguration:
+          Status: Enabled

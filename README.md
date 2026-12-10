@@ -6,6 +6,7 @@ Every folder is a small, self-contained project with its own `README.md`, `packa
 
 | Example | Topic | Article |
 | --- | --- | --- |
+| [`lambda-pdf-invoice`](./lambda-pdf-invoice) | Serverless · Lambda · PDF · pdf-lib · S3 conditional writes · Presigned URL · HTTP API IAM auth · Serverless Framework · Vitest · TypeScript | [Generate PDF with Lambda: invoices in TypeScript](https://sascha-ms.de/en/generate-pdf-lambda) · [DE](https://sascha-ms.de/2026/5462-pdf-mit-lambda-erzeugen) |
 | [`ollama-local-rag`](./ollama-local-rag) | AI · Ollama · RAG · EmbeddingGemma · Qwen 3.5 · Structured outputs · Zod · Citations · Node.js test runner · TypeScript | [RAG with Ollama: local answers with sources in TypeScript](https://sascha-ms.de/en/rag-ollama-typescript) · [DE](https://sascha-ms.de/2026/5407-rag-mit-ollama) |
 | [`lambda-emf-business-metrics`](./lambda-emf-business-metrics) | Serverless · Lambda · CloudWatch embedded metric format · Powertools Metrics · Middy · CloudWatch alarm · Serverless Framework · Vitest · TypeScript | [Embedded metric format: business metrics from Lambda](https://sascha-ms.de/en/embedded-metric-format-lambda) · [DE](https://sascha-ms.de/2026/5331-embedded-metric-format-lambda) |
 | [`s3-tenant-isolation`](./s3-tenant-isolation) | Serverless · S3 · IAM session tags · policy variables · multi-tenant · presigned URLs · AWS CDK · Vitest · TypeScript | [S3 tenant isolation: one prefix per tenant with IAM](https://sascha-ms.de/en/s3-tenant-isolation) · [DE](https://sascha-ms.de/2026/5320-s3-mandantentrennung) |
