@@ -9,10 +9,10 @@
     "setup": "tsx scripts/setup-providers.ts"
   },
   "dependencies": {
-    "@aws-sdk/client-credentialbroker": "3.1182.0"
+    "@aws-sdk/client-credentialbroker": "3.1189.0"
   },
   "devDependencies": {
-    "@aws-sdk/client-credentialbroker-control": "3.1182.0",
+    "@aws-sdk/client-credentialbroker-control": "3.1189.0",
     "@types/aws-lambda": "^8.10.147",
     "@types/node": "^22.10.0",
     "tsx": "^4.19.2",
