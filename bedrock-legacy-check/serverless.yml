@@ -1,0 +1,53 @@
+# serverless.yml
+service: bedrock-legacy-check
+frameworkVersion: '4'
+
+provider:
+  name: aws
+  runtime: nodejs24.x
+  architecture: arm64
+  region: eu-central-1
+  memorySize: 256
+  timeout: 60
+  logRetentionInDays: 14
+  environment:
+    TOPIC_ARN: !Ref LegacyAlertTopic
+    CRITICAL_DAYS: '60'
+    # comma-separated, for models that are rarely used
+    EXTRA_MODEL_IDS: ''
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action:
+            - bedrock:GetFoundationModel
+            - bedrock:GetInferenceProfile
+          Resource:
+            - arn:aws:bedrock:*::foundation-model/*
+            - arn:aws:bedrock:*:${aws:accountId}:inference-profile/*
+            - arn:aws:bedrock:*:${aws:accountId}:application-inference-profile/*
+        - Effect: Allow
+          Action: cloudwatch:ListMetrics
+          Resource: '*'
+        - Effect: Allow
+          Action: sns:Publish
+          Resource: !Ref LegacyAlertTopic
+
+functions:
+  legacyCheck:
+    handler: src/handler.handler
+    events:
+      - schedule:
+          method: scheduler
+          rate: cron(0 8 ? * MON *)
+          timezone: Europe/Berlin
+
+resources:
+  Resources:
+    LegacyAlertTopic:
+      Type: AWS::SNS::Topic
+      Properties:
+        TopicName: bedrock-legacy-alerts
+  Outputs:
+    LegacyAlertTopicArn:
+      Value: !Ref LegacyAlertTopic
