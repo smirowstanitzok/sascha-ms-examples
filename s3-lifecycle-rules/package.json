@@ -10,7 +10,7 @@
     "synth": "cdk synth --app \"npx tsx cdk/bin/app.ts\""
   },
   "devDependencies": {
-    "@types/node": "^22.10.0",
+    "@types/node": "^26.0.0",
     "aws-cdk": "^2.1149.0",
     "aws-cdk-lib": "^2.278.0",
     "constructs": "^10.4.2",
