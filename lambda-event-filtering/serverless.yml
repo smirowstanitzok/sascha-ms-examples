@@ -1,0 +1,74 @@
+# serverless.yml
+service: bookshop-orders
+frameworkVersion: '4'
+
+provider:
+  name: aws
+  runtime: nodejs24.x
+  region: eu-central-1
+  environment:
+    TABLE_NAME: !Ref OrdersTable
+    BUS_NAME: default
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action: dynamodb:UpdateItem
+          Resource: !GetAtt OrdersTable.Arn
+        - Effect: Allow
+          Action: events:PutEvents
+          Resource: !Sub arn:aws:events:${AWS::Region}:${AWS::AccountId}:event-bus/default
+        - Effect: Allow
+          Action: sqs:SendMessage
+          Resource: !GetAtt OrderShippedFailures.Arn
+
+functions:
+  orderShipped:
+    handler: src/order-shipped.handler
+    timeout: 10
+    events:
+      - stream:
+          type: dynamodb
+          arn: !GetAtt OrdersTable.StreamArn
+          startingPosition: LATEST
+          batchSize: 10
+          maximumRetryAttempts: 3
+          bisectBatchOnFunctionError: true
+          functionResponseType: ReportBatchItemFailures
+          destinations:
+            onFailure:
+              type: sqs
+              arn: !GetAtt OrderShippedFailures.Arn
+          filterPatterns:
+            - eventName: [INSERT]
+              dynamodb:
+                NewImage:
+                  status:
+                    S: [SHIPPED]
+            - eventName: [MODIFY]
+              dynamodb:
+                NewImage:
+                  status:
+                    S: [SHIPPED]
+                OldImage:
+                  status:
+                    S: [{ anything-but: [SHIPPED] }]
+
+resources:
+  Resources:
+    OrdersTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        BillingMode: PAY_PER_REQUEST
+        AttributeDefinitions:
+          - AttributeName: orderId
+            AttributeType: S
+        KeySchema:
+          - AttributeName: orderId
+            KeyType: HASH
+        StreamSpecification:
+          StreamViewType: NEW_AND_OLD_IMAGES
+    OrderShippedFailures:
+      Type: AWS::SQS::Queue
+      Properties:
+        MessageRetentionPeriod: 1209600
