@@ -1,0 +1,67 @@
+# serverless.yml
+service: health-alerts
+frameworkVersion: '4'
+
+provider:
+  name: aws
+  runtime: nodejs24.x
+  architecture: arm64
+  # us-west-2 collects account-specific AWS Health events from all Regions
+  region: us-west-2
+  memorySize: 256
+  timeout: 10
+  logRetentionInDays: 30
+  environment:
+    DEDUPE_TABLE: !Ref DedupeTable
+    WEBHOOK_PARAM: /health-alerts/webhook-url
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action:
+            - dynamodb:PutItem
+            - dynamodb:DeleteItem
+          Resource: !GetAtt DedupeTable.Arn
+        - Effect: Allow
+          Action: ssm:GetParameter
+          Resource: !Sub 'arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/health-alerts/webhook-url'
+
+functions:
+  notify:
+    handler: src/handler.handler
+    events:
+      - eventBridge:
+          pattern:
+            source:
+              - aws.health
+            detail-type:
+              - AWS Health Event
+            detail:
+              eventTypeCategory:
+                - issue
+                - scheduledChange
+                - accountNotification
+    destinations:
+      onFailure:
+        type: sqs
+        arn: !GetAtt FailedAlertsQueue.Arn
+
+resources:
+  Resources:
+    DedupeTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        BillingMode: PAY_PER_REQUEST
+        AttributeDefinitions:
+          - AttributeName: pk
+            AttributeType: S
+        KeySchema:
+          - AttributeName: pk
+            KeyType: HASH
+        TimeToLiveSpecification:
+          AttributeName: expiresAt
+          Enabled: true
+    FailedAlertsQueue:
+      Type: AWS::SQS::Queue
+      Properties:
+        MessageRetentionPeriod: 1209600

@@ -1,0 +1,29 @@
+{
+  "version": "0",
+  "id": "8e2f4a1c-0000-4000-8000-000000000001",
+  "detail-type": "AWS Health Event",
+  "source": "aws.health",
+  "account": "111122223333",
+  "time": "2026-12-12T09:00:00Z",
+  "region": "us-west-2",
+  "resources": ["arn:aws:lambda:eu-central-1:111122223333:function:bookshop-orders"],
+  "detail": {
+    "eventArn": "arn:aws:health:eu-central-1::event/LAMBDA/AWS_LAMBDA_PLANNED_LIFECYCLE_EVENT/EXAMPLE",
+    "service": "LAMBDA",
+    "eventTypeCode": "AWS_LAMBDA_PLANNED_LIFECYCLE_EVENT",
+    "eventTypeCategory": "scheduledChange",
+    "eventScopeCode": "ACCOUNT_SPECIFIC",
+    "communicationId": "example-communication-1",
+    "startTime": "Thu, 29 Jul 2027 07:00:00 GMT",
+    "lastUpdatedTime": "Sat, 12 Dec 2026 09:00:00 GMT",
+    "statusCode": "upcoming",
+    "eventRegion": "eu-central-1",
+    "eventDescription": [{ "language": "en_US", "latestDescription": "Example: a runtime used by your functions reaches end of support." }],
+    "affectedEntities": [{ "entityValue": "arn:aws:lambda:eu-central-1:111122223333:function:bookshop-orders", "status": "PENDING" }],
+    "affectedAccount": "111122223333",
+    "actionability": "ACTION_REQUIRED",
+    "page": "1",
+    "totalPages": "1",
+    "backupEvent": "false"
+  }
+}
