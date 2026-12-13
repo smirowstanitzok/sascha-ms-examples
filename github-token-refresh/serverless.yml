@@ -1,0 +1,52 @@
+# serverless.yml
+service: github-token-refresh
+
+provider:
+  name: aws
+  runtime: nodejs24.x
+  architecture: arm64
+  region: eu-central-1
+  memorySize: 256
+  timeout: 20
+  environment:
+    TOKEN_TABLE: ${self:service}-${sls:stage}-tokens
+    GITHUB_CLIENT_ID: ${param:githubClientId}
+    CLIENT_SECRET_PARAM: /${self:service}/${sls:stage}/github-client-secret
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action:
+            - dynamodb:GetItem
+            - dynamodb:PutItem
+            - dynamodb:UpdateItem
+          Resource: !GetAtt TokenTable.Arn
+        - Effect: Allow
+          Action: ssm:GetParameter
+          Resource: arn:aws:ssm:${aws:region}:${aws:accountId}:parameter/${self:service}/${sls:stage}/github-client-secret
+
+functions:
+  profile:
+    handler: src/handler.handler
+    events:
+      - httpApi:
+          path: /profile
+          method: get
+
+resources:
+  Resources:
+    TokenTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        TableName: ${self:service}-${sls:stage}-tokens
+        BillingMode: PAY_PER_REQUEST
+        AttributeDefinitions:
+          - AttributeName: userId
+            AttributeType: S
+        KeySchema:
+          - AttributeName: userId
+            KeyType: HASH
+        PointInTimeRecoverySpecification:
+          PointInTimeRecoveryEnabled: true
+        SSESpecification:
+          SSEEnabled: true
