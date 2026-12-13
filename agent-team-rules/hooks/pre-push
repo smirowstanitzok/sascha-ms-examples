@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# hooks/pre-push
+# Rejects pushes of agent branches that do not follow the naming rule:
+# agent/<owner>/<ticket>-<short-description>, e.g. agent/sascha/BOOK-142-search-filter
+set -euo pipefail
+
+pattern='^agent/[a-z0-9-]+/[A-Z]+-[0-9]+-[a-z0-9-]+$'
+
+while read -r _local_ref _local_sha remote_ref _remote_sha; do
+  branch="${remote_ref#refs/heads/}"
+  # Only check branches that start with agent/
+  if [[ "$branch" == agent/* ]] && ! [[ "$branch" =~ $pattern ]]; then
+    echo "Branch name '$branch' does not follow agent/<owner>/<TICKET-123>-<short-text>." >&2
+    exit 1
+  fi
+done
+exit 0
