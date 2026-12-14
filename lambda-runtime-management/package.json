@@ -1,0 +1,22 @@
+{
+  "name": "lambda-runtime-management",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit",
+    "test": "node --test --experimental-strip-types scripts/*.test.ts",
+    "audit": "node --experimental-strip-types scripts/audit-runtime-modes.ts",
+    "synth": "cdk synth"
+  },
+  "dependencies": {
+    "@aws-sdk/client-lambda": "^3.1189.0",
+    "aws-cdk-lib": "^2.279.0",
+    "constructs": "^10.4.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "aws-cdk": "^2.1150.0",
+    "typescript": "^5.7.0"
+  }
+}

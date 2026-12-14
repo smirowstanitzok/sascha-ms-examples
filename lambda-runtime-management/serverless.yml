@@ -1,0 +1,29 @@
+# serverless.yml
+service: bookshop-runtime-demo
+frameworkVersion: '4'
+
+provider:
+  name: aws
+  runtime: nodejs24.x
+  region: eu-central-1
+  # Default for all functions: pick up runtime updates with every deployment
+  runtimeManagement: onFunctionUpdate
+
+functions:
+  catalog:
+    handler: src/catalog.handler
+    events:
+      - httpApi: GET /books
+
+  invoicePrinter:
+    handler: src/catalog.handler
+    # This function gets updates automatically, even without a deployment
+    runtimeManagement:
+      mode: auto
+
+  # Emergency pin (commented out): only temporarily after a faulty runtime update
+  # shippingLabel:
+  #   handler: src/catalog.handler
+  #   runtimeManagement:
+  #     mode: manual
+  #     arn: arn:aws:lambda:eu-central-1::runtime:<HASH_FROM_INIT_START>

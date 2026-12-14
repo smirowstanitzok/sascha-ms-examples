@@ -1,0 +1,6 @@
+# Logs Insights: which runtime versions had cold starts?
+fields @timestamp, @log
+| filter @message like /INIT_START/
+| parse @message /Runtime Version: (?<runtimeVersion>\S+)\s+Runtime Version ARN: (?<runtimeArn>\S+)/
+| stats count(*) as coldStarts, min(@timestamp) as firstSeen, max(@timestamp) as lastSeen by runtimeVersion, runtimeArn
+| sort lastSeen desc
