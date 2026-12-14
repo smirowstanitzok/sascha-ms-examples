@@ -1,0 +1,33 @@
+# .github/workflows/agent-task-check.yml
+# Checks agent PRs against the diff budget and off-limits paths from the linked issue.
+name: Check agent task
+on:
+  pull_request:
+    types: [opened, synchronize, labeled]
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+jobs:
+  diff-budget:
+    if: contains(github.event.pull_request.labels.*.name, 'agent')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Load linked issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          issue=$(printf '%s' "$PR_BODY" | grep -oiE '(closes|fixes|resolves) #[0-9]+' | head -n1 | grep -oE '[0-9]+' || true)
+          if [ -z "$issue" ]; then echo "No 'Closes #123' found in the PR body."; exit 1; fi
+          gh issue view "$issue" --json body -q .body > issue.md
+      - name: Check diff
+        run: |
+          git diff --numstat "origin/${{ github.base_ref }}...HEAD" \
+            | node tools/agent-task-check/src/check-diff-budget.ts issue.md
