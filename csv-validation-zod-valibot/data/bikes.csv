@@ -1,0 +1,7 @@
+﻿Frame number;Model;Type;Purchase price;Purchase date;Station;Battery (Wh);Service email
+WR104233;City Hopper 3;City;649,00;14.02.2025;S01;;workshop@bikestation.example
+WR104234;Mountain Goat E7;E-Bike;3.249,00;01.03.2025;S02;625;workshop@bikestation.example
+wr10423;Pack Mule;Cargo;4.100;30.02.2025;S3;;workshop@bikestation
+WR104236;Tourer 28;Trekking;1.249.00;12.05.2025;S01;500;workshop@bikestation.example
+WR104237;Flash E2;E-Bike;2.899,00;03.06.2025;S04;;workshop@bikestation.example
+WR104238;Family Cruiser;Kids;799,00;03.06.2025;S04;;workshop@bikestation.example
