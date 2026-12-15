@@ -1,0 +1,6 @@
+# Memory usage per hour (peak, 95th percentile, configured)
+filter @type = "REPORT"
+| stats max(@maxMemoryUsed / 1024 / 1024) as maxUsedMb,
+        percentile(@maxMemoryUsed / 1024 / 1024, 95) as p95UsedMb,
+        max(@memorySize / 1024 / 1024) as configuredMb
+  by bin(1h)

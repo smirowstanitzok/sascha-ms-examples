@@ -1,0 +1,3 @@
+# Invocations with at least 90 percent memory utilization
+filter @type = "REPORT" and @maxMemoryUsed >= 0.9 * @memorySize
+| stats count(*) as nearLimit by bin(1h)

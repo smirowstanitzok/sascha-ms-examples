@@ -1,0 +1,5 @@
+# Find crashes caused by running out of memory
+fields @timestamp, @logStream, @message
+| filter @message like /signal: killed|heap out of memory/
+| sort @timestamp desc
+| limit 50

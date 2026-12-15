@@ -1,0 +1,57 @@
+# serverless.yml
+service: library-loan-report
+frameworkVersion: '4'
+
+provider:
+  name: aws
+  runtime: nodejs24.x
+  architecture: arm64
+  region: eu-central-1
+  memorySize: 512
+  timeout: 120
+  logRetentionInDays: 14
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action:
+            - s3:GetObject
+          Resource: arn:aws:s3:::${self:custom.bucketName}/loans/*
+        - Effect: Allow
+          Action:
+            - s3:PutObject
+            - s3:AbortMultipartUpload
+          Resource: arn:aws:s3:::${self:custom.bucketName}/reports/*
+
+custom:
+  bucketName: library-loans-${sls:stage}-${aws:accountId}
+
+functions:
+  loanReport:
+    handler: src/report-streamed.handler
+    events:
+      - s3:
+          bucket: ${self:custom.bucketName}
+          event: s3:ObjectCreated:*
+          rules:
+            - prefix: loans/
+            - suffix: .ndjson
+
+resources:
+  Resources:
+    LoanReportMemoryAlarm:
+      Type: AWS::CloudWatch::Alarm
+      Properties:
+        AlarmName: ${self:service}-${sls:stage}-memory
+        AlarmDescription: Loan report uses more than 85 percent of its memory
+        Namespace: Library/Lambda
+        MetricName: MemoryUsedPercent
+        Dimensions:
+          - Name: FunctionName
+            Value: ${self:service}-${sls:stage}-loanReport
+        Statistic: Maximum
+        Period: 300
+        EvaluationPeriods: 1
+        Threshold: 85
+        ComparisonOperator: GreaterThanThreshold
+        TreatMissingData: notBreaching

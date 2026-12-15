@@ -1,0 +1,22 @@
+{
+  "name": "lambda-out-of-memory",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test test/*.test.ts",
+    "generate": "tsx scripts/generate-loans.ts 500000 loans.ndjson",
+    "compare": "tsx scripts/compare.ts buffered loans.ndjson && tsx scripts/compare.ts streamed loans.ndjson"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1190.0",
+    "@aws-sdk/lib-storage": "^3.1190.0"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "^8.10.165",
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2"
+  }
+}
