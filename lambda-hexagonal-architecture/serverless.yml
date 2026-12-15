@@ -1,0 +1,47 @@
+# serverless.yml
+service: library-loans
+
+frameworkVersion: '4'
+
+provider:
+  name: aws
+  runtime: nodejs22.x
+  architecture: arm64
+  region: eu-central-1
+  memorySize: 512
+  timeout: 10
+  environment:
+    LOANS_TABLE: !Ref LoansTable
+    EVENT_BUS: default
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action:
+            - dynamodb:GetItem
+            - dynamodb:PutItem
+          Resource: !GetAtt LoansTable.Arn
+        - Effect: Allow
+          Action: events:PutEvents
+          Resource: arn:aws:events:${aws:region}:${aws:accountId}:event-bus/default
+
+functions:
+  extendLoan:
+    handler: src/adapters/http/extend-loan-handler.handler
+    events:
+      - httpApi:
+          method: POST
+          path: /loans/{loanId}/extend
+
+resources:
+  Resources:
+    LoansTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        BillingMode: PAY_PER_REQUEST
+        AttributeDefinitions:
+          - AttributeName: pk
+            AttributeType: S
+        KeySchema:
+          - AttributeName: pk
+            KeyType: HASH
