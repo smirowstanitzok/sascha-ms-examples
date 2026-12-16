@@ -1,0 +1,30 @@
+{
+  "name": "lambda-memory-leak",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "repro:leaky": "node --expose-gc --import tsx scripts/reproduce.ts leaky",
+    "repro:fixed": "node --expose-gc --import tsx scripts/reproduce.ts fixed",
+    "test": "node --expose-gc --import tsx --test test/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "synth": "cdk synth"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1191.0"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "^8.10.165",
+    "@types/node": "^26.6.12",
+    "aws-cdk": "^2.1151.0",
+    "aws-cdk-lib": "^2.279.0",
+    "constructs": "^10.8.1",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2"
+  },
+  "description": "Find and fix a Lambda memory leak with Node.js heap snapshots (example from sascha-ms.de)",
+  "engines": {
+    "node": ">=22"
+  }
+}

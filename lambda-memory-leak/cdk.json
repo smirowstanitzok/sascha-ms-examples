@@ -1,0 +1,7 @@
+{
+  "app": "npx tsx bin/app.ts",
+  "context": {
+    "variant": "fixed",
+    "heapSnapshotEvery": 0
+  }
+}
