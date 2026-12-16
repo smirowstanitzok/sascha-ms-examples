@@ -1,0 +1,56 @@
+# serverless.yml
+service: radwerk-mail-evals
+
+provider:
+  name: aws
+  runtime: nodejs22.x
+  region: eu-central-1
+  architecture: arm64
+  memorySize: 512
+  timeout: 300
+  environment:
+    MODEL_ID: eu.anthropic.claude-haiku-5-5
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action: bedrock:InvokeModel
+          Resource:
+            - arn:aws:bedrock:*:${aws:accountId}:inference-profile/eu.anthropic.claude-haiku-5-5
+            - arn:aws:bedrock:*::foundation-model/anthropic.claude-haiku-5-5
+        - Effect: Allow
+          Action: cloudwatch:PutMetricData
+          Resource: "*"
+          Condition:
+            StringEquals:
+              cloudwatch:namespace: Radwerk/Evals
+
+package:
+  patterns:
+    - data/goldset.jsonl
+
+functions:
+  nightlyEval:
+    handler: src/nightly.handler
+    events:
+      # every night at 03:15 UTC
+      - schedule: cron(15 3 * * ? *)
+
+resources:
+  Resources:
+    MacroF1Alarm:
+      Type: AWS::CloudWatch::Alarm
+      Properties:
+        AlarmName: radwerk-mail-evals-macro-f1
+        AlarmDescription: Macro F1 of the email classification dropped below 0.85 or the eval did not run
+        Namespace: Radwerk/Evals
+        MetricName: MacroF1
+        Dimensions:
+          - Name: Model
+            Value: eu.anthropic.claude-haiku-5-5
+        Statistic: Minimum
+        Period: 86400
+        EvaluationPeriods: 1
+        Threshold: 0.85
+        ComparisonOperator: LessThanThreshold
+        TreatMissingData: breaching

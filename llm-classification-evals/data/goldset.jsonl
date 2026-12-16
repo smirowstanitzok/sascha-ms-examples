@@ -1,0 +1,24 @@
+{"id":"m01","text":"Hi, I'd like to reserve two e-bikes for Saturday, starting at 10 am.","label":"booking"}
+{"id":"m02","text":"Can we move our reservation from Friday to Sunday?","label":"booking"}
+{"id":"m03","text":"Unfortunately I have to cancel the booking for next week.","label":"booking"}
+{"id":"m04","text":"Do you still have a cargo bike free on Whit Monday?","label":"booking"}
+{"id":"m05","text":"We'll come an hour later to pick up the bikes, is that ok?","label":"booking"}
+{"id":"m06","text":"Can we get the tandems for a whole week too?","label":"booking"}
+{"id":"m07","text":"After 5 km the chain came off my rental bike.","label":"damage"}
+{"id":"m08","text":"The bike was stolen in front of the train station today, what now?","label":"damage"}
+{"id":"m09","text":"The rear tire is flat, we're stuck at the lakeshore.","label":"damage"}
+{"id":"m10","text":"I fell off lightly, the mudguard is bent.","label":"damage"}
+{"id":"m11","text":"The e-bike battery won't charge anymore, the display stays black.","label":"damage"}
+{"id":"m12","text":"Do I have to pay for the scratch on the frame? It was there before, you can see it in my photo.","label":"damage"}
+{"id":"m13","text":"When will I get my deposit back?","label":"billing"}
+{"id":"m14","text":"The invoice shows one day too many.","label":"billing"}
+{"id":"m15","text":"Can I pay by bank transfer instead of card?","label":"billing"}
+{"id":"m16","text":"How much extra is a child trailer per day?","label":"billing"}
+{"id":"m17","text":"I was charged twice, please refund.","label":"billing"}
+{"id":"m18","text":"I cancelled but still haven't received my money back.","label":"billing"}
+{"id":"m19","text":"Thanks for the great tour recommendation, it was awesome!","label":"other"}
+{"id":"m20","text":"Do you have tips for a route with kids?","label":"other"}
+{"id":"m21","text":"How long are you open on Saturdays?","label":"other"}
+{"id":"m22","text":"Are you still looking for summer helpers?","label":"other"}
+{"id":"m23","text":"Can my dog ride along in the trailer?","label":"other"}
+{"id":"m24","text":"I left my sunglasses in the shop.","label":"other"}

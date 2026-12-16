@@ -1,0 +1,5 @@
+{
+  "minMacroF1": 0.85,
+  "maxInvalidRate": 0.02,
+  "minRecall": { "damage": 0.95 }
+}
