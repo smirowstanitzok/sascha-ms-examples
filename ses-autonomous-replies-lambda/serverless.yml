@@ -1,0 +1,57 @@
+# serverless.yml
+service: radhafen-mail-replies
+frameworkVersion: '4'
+
+custom:
+  # Current IDs: aws bedrock list-inference-profiles --region eu-central-1
+  modelId: eu.anthropic.claude-haiku-4-5-20251001-v1:0
+  foundationModel: anthropic.claude-haiku-4-5-20251001-v1:0
+
+provider:
+  name: aws
+  runtime: nodejs22.x
+  architecture: arm64
+  region: eu-central-1
+  memorySize: 512
+  timeout: 60
+  logRetentionInDays: 14
+  environment:
+    TABLE_NAME:
+      Ref: BookingsTable
+    MODEL_ID: ${self:custom.modelId}
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action: dynamodb:GetItem
+          Resource:
+            Fn::GetAtt: [BookingsTable, Arn]
+        - Effect: Allow
+          Action: bedrock:InvokeModel
+          Resource:
+            - arn:aws:bedrock:${aws:region}:${aws:accountId}:inference-profile/${self:custom.modelId}
+            - arn:aws:bedrock:*::foundation-model/${self:custom.foundationModel}
+
+functions:
+  replyEngine:
+    handler: src/handler.handler
+
+resources:
+  Resources:
+    BookingsTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        BillingMode: PAY_PER_REQUEST
+        AttributeDefinitions:
+          - AttributeName: bookingRef
+            AttributeType: S
+        KeySchema:
+          - AttributeName: bookingRef
+            KeyType: HASH
+  Outputs:
+    BookingsTableName:
+      Value:
+        Ref: BookingsTable
+    ReplyEngineFunctionArn:
+      Value:
+        Fn::GetAtt: [ReplyEngineLambdaFunction, Arn]
