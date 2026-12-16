@@ -1,0 +1,31 @@
+# .github/workflows/architecture.yml
+# Checks the architecture rules on every pull request and on main
+name: Architecture rules
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  depcruise:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      # Guard against the silent pass: without a compatible compiler
+      # dependency-cruiser reads no .ts file at all and still reports success
+      - name: Check TypeScript support
+        run: npx depcruise --info | grep -q "✔ typescript"
+
+      - name: Check architecture rules
+        run: npx depcruise src test --ignore-known
+
+      - name: Write report to the job summary
+        if: always()
+        run: npx depcruise src test --ignore-known --output-type markdown >> "$GITHUB_STEP_SUMMARY" || true
