@@ -1,0 +1,27 @@
+{
+  "name": "lambda-log-level",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "audit:logging": "tsx scripts/audit-logging.ts",
+    "cdk:synth": "cdk synth --app 'tsx cdk/bin/app.ts'"
+  },
+  "dependencies": {
+    "@aws-sdk/client-lambda": "^3.1192.0"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "^8.10.165",
+    "@types/node": "^22.19.0",
+    "aws-cdk": "^2.1151.0",
+    "aws-cdk-lib": "^2.279.0",
+    "aws-sdk-client-mock": "^4.1.0",
+    "constructs": "^10.8.1",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.16",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

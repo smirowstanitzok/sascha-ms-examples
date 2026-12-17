@@ -1,0 +1,32 @@
+# serverless.yml
+service: bike-rental-logging
+
+provider:
+  name: aws
+  runtime: nodejs24.x
+  region: eu-central-1
+  memorySize: 512
+  timeout: 10
+  logRetentionInDays: 14
+  logs:
+    lambda:
+      # Applies to every function in this service
+      logFormat: JSON
+      applicationLogLevel: INFO
+      systemLogLevel: INFO
+
+functions:
+  returnBike:
+    handler: src/return-bike.handler
+    events:
+      - httpApi:
+          method: post
+          path: /returns
+
+  stationStats:
+    handler: src/station-stats.handler
+    events:
+      - schedule: cron(15 2 * * ? *)
+    # Function-level keys win over provider.logs.lambda
+    logs:
+      applicationLogLevel: WARN
