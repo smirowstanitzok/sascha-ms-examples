@@ -1,0 +1,20 @@
+{
+  "name": "claude-code-subagents-example",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Three Claude Code subagents for a TypeScript serverless project plus a checker for their frontmatter",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "check:agents": "node scripts/check-agents.ts .claude/agents",
+    "test": "node --test scripts/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.18.0",
+    "typescript": "^5.9.3"
+  }
+}
