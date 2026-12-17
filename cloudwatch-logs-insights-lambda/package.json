@@ -1,0 +1,20 @@
+{
+  "name": "bike-rental-logs-insights",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "tsx --test scripts/insights.test.ts",
+    "typecheck": "tsc --noEmit",
+    "insights": "tsx scripts/insights.ts"
+  },
+  "dependencies": {
+    "@aws-sdk/client-cloudwatch-logs": "^3.1192.0"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "^8.10.165",
+    "@types/node": "^24.0.0",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3"
+  }
+}

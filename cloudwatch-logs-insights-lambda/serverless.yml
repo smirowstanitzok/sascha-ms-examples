@@ -1,0 +1,62 @@
+# serverless.yml
+service: bike-rental
+
+provider:
+  name: aws
+  runtime: nodejs24.x
+  region: eu-central-1
+  memorySize: 512
+  timeout: 10
+  logRetentionInDays: 14
+
+functions:
+  book:
+    handler: src/book.handler
+    events:
+      - httpApi:
+          method: post
+          path: /bookings
+
+resources:
+  Resources:
+    # Saved queries show up in the console under "Saved queries".
+    QueryMemory:
+      Type: AWS::Logs::QueryDefinition
+      DependsOn: BookLogGroup
+      Properties:
+        Name: bike-rental/${sls:stage}/memory
+        LogGroupNames:
+          - /aws/lambda/${self:service}-${sls:stage}-book
+        QueryString: |
+          filter @type = "REPORT"
+          | stats max(@maxMemoryUsed / 1000000) as maxMB,
+                  pct(@maxMemoryUsed / 1000000, 95) as p95MB,
+                  max(@memorySize / 1000000) as configuredMB
+            by @log
+
+    QueryColdStarts:
+      Type: AWS::Logs::QueryDefinition
+      DependsOn: BookLogGroup
+      Properties:
+        Name: bike-rental/${sls:stage}/coldstarts
+        LogGroupNames:
+          - /aws/lambda/${self:service}-${sls:stage}-book
+        QueryString: |
+          filter @type = "REPORT"
+          | stats count(*) as invocations,
+                  count(@initDuration) as coldStarts,
+                  avg(@initDuration) as avgInitMs
+            by bin(1h)
+
+    QueryErrors:
+      Type: AWS::Logs::QueryDefinition
+      DependsOn: BookLogGroup
+      Properties:
+        Name: bike-rental/${sls:stage}/errors
+        LogGroupNames:
+          - /aws/lambda/${self:service}-${sls:stage}-book
+        QueryString: |
+          fields @timestamp, @requestId, @message
+          | filter @message like /(?i)(error|exception|task timed out)/
+          | sort @timestamp desc
+          | limit 50
