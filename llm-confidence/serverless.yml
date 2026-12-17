@@ -1,0 +1,58 @@
+# serverless.yml
+service: radwerk-mail-triage
+frameworkVersion: "4"
+
+provider:
+  name: aws
+  runtime: nodejs22.x
+  region: eu-central-1
+  memorySize: 512
+  timeout: 30
+  environment:
+    MODEL_ID: eu.anthropic.claude-haiku-5-5
+    SAMPLES: "5"
+    THRESHOLD: "0.8"
+    REVIEW_QUEUE_URL: !Ref ReviewQueue
+    ROUTED_QUEUE_URL: !Ref RoutedQueue
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action: bedrock:InvokeModel
+          Resource:
+            - arn:aws:bedrock:*:${aws:accountId}:inference-profile/eu.anthropic.claude-haiku-5-5*
+            - arn:aws:bedrock:*::foundation-model/anthropic.claude-haiku-5-5*
+        - Effect: Allow
+          Action: sqs:SendMessage
+          Resource:
+            - !GetAtt ReviewQueue.Arn
+            - !GetAtt RoutedQueue.Arn
+
+functions:
+  triage:
+    handler: src/handler.handler
+    events:
+      - sqs:
+          arn: !GetAtt IncomingQueue.Arn
+          batchSize: 5
+          functionResponseType: ReportBatchItemFailures
+
+resources:
+  Resources:
+    IncomingQueue:
+      Type: AWS::SQS::Queue
+      Properties:
+        VisibilityTimeout: 180
+        RedrivePolicy:
+          deadLetterTargetArn: !GetAtt IncomingDlq.Arn
+          maxReceiveCount: 3
+    IncomingDlq:
+      Type: AWS::SQS::Queue
+      Properties:
+        MessageRetentionPeriod: 1209600
+    ReviewQueue:
+      Type: AWS::SQS::Queue
+      Properties:
+        MessageRetentionPeriod: 1209600
+    RoutedQueue:
+      Type: AWS::SQS::Queue

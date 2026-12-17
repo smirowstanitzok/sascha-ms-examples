@@ -1,0 +1,23 @@
+{
+  "name": "llm-confidence",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "record": "tsx src/record.ts",
+    "report": "tsx src/report.ts",
+    "report:example": "tsx src/report.ts data/samples.example.jsonl",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@aws-sdk/client-bedrock-runtime": "^3.1192.0",
+    "@aws-sdk/client-sqs": "^3.1192.0"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "^8.10.165",
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

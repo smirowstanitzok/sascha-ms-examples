@@ -1,0 +1,6 @@
+{"id": "m01", "text": "Hello, I'd like to reserve two e-bikes for Saturday, from 10 am.", "label": "booking"}
+{"id": "m02", "text": "The chain came off the rental bike from yesterday and bent the derailleur.", "label": "damage"}
+{"id": "m03", "text": "My invoice lists the deposit twice. Could you check that?", "label": "billing"}
+{"id": "m04", "text": "Thanks for the great coastal tour recommendation!", "label": "other"}
+{"id": "m05", "text": "I had to stop my tour because the battery was empty. Do I get anything back?", "label": "billing"}
+{"id": "m06", "text": "Can I move my booking to Sunday? Last time the bike had a flat tyre.", "label": "booking"}
