@@ -1,0 +1,88 @@
+# serverless.yml
+# IAM resources only: GitHub OIDC provider + role that may call Claude on Bedrock.
+service: claude-review-bedrock
+frameworkVersion: '4'
+
+provider:
+  name: aws
+  region: eu-central-1
+  stage: ${opt:stage, 'prod'}
+
+params:
+  default:
+    # Start of the OIDC subject claim. Repositories created before 15 July 2026:
+    #   repo:OWNER/REPO
+    # Newer repositories use the immutable format with numeric IDs:
+    #   repo:OWNER@OWNER-ID/REPO@REPO-ID
+    githubSubject: repo:bike-rental-demo/rental-api
+    defaultBranch: main
+    createOidcProvider: 'true'         # 'false' if the account already has one
+
+resources:
+  Conditions:
+    CreateProvider:
+      Fn::Equals: ['${param:createOidcProvider}', 'true']
+
+  Resources:
+    GitHubOidcProvider:
+      Type: AWS::IAM::OIDCProvider
+      Condition: CreateProvider
+      Properties:
+        Url: https://token.actions.githubusercontent.com
+        ClientIdList:
+          - sts.amazonaws.com
+
+    ClaudeReviewRole:
+      Type: AWS::IAM::Role
+      Properties:
+        RoleName: claude-review-${sls:stage}
+        MaxSessionDuration: 3600
+        AssumeRolePolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+            - Effect: Allow
+              Principal:
+                Federated:
+                  Fn::If:
+                    - CreateProvider
+                    - Ref: GitHubOidcProvider
+                    - Fn::Sub: arn:aws:iam::${AWS::AccountId}:oidc-provider/token.actions.githubusercontent.com
+              Action: sts:AssumeRoleWithWebIdentity
+              Condition:
+                StringEquals:
+                  token.actions.githubusercontent.com:aud: sts.amazonaws.com
+                  # Only pull request runs and runs on the default branch (e.g. @claude comments)
+                  token.actions.githubusercontent.com:sub:
+                    - ${param:githubSubject}:pull_request
+                    - ${param:githubSubject}:ref:refs/heads/${param:defaultBranch}
+        Policies:
+          - PolicyName: invoke-claude-on-bedrock
+            PolicyDocument:
+              Version: '2012-10-17'
+              Statement:
+                - Sid: InvokeClaude
+                  Effect: Allow
+                  Action:
+                    - bedrock:InvokeModel
+                    - bedrock:InvokeModelWithResponseStream
+                    - bedrock:ListInferenceProfiles
+                    - bedrock:GetInferenceProfile
+                  Resource:
+                    - Fn::Sub: arn:aws:bedrock:*:${AWS::AccountId}:inference-profile/*
+                    - Fn::Sub: arn:aws:bedrock:*:${AWS::AccountId}:application-inference-profile/*
+                    - arn:aws:bedrock:*::foundation-model/anthropic.*
+                - Sid: MarketplaceSubscriptionViaBedrock
+                  Effect: Allow
+                  Action:
+                    - aws-marketplace:ViewSubscriptions
+                    - aws-marketplace:Subscribe
+                  Resource: '*'
+                  Condition:
+                    StringEquals:
+                      aws:CalledViaLast: bedrock.amazonaws.com
+
+  Outputs:
+    ClaudeReviewRoleArn:
+      Description: Store this ARN as the GitHub secret AWS_ROLE_TO_ASSUME
+      Value:
+        Fn::GetAtt: [ClaudeReviewRole, Arn]

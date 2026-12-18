@@ -1,0 +1,17 @@
+{
+  "name": "claude-code-github-actions-bedrock",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Claude Code GitHub Actions as a pull request reviewer via Amazon Bedrock (OIDC, no API key)",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"scripts/**/*.test.ts\"",
+    "gate": "node scripts/review-gate.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "^7.1.2"
+  }
+}
