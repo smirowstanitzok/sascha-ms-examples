@@ -16,6 +16,6 @@
     "@types/aws-lambda": "^8.10.165",
     "@types/node": "^22.0.0",
     "tsx": "^4.20.0",
-    "typescript": "^5.9.0"
+    "typescript": "^7.0.0"
   }
 }
