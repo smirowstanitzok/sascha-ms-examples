@@ -36,11 +36,11 @@ To see the rules fire, add `import { randomUUID } from 'node:crypto';` to `src/d
 
 ## Important: TypeScript version
 
-dependency-cruiser cannot use TypeScript 7.0 – it then reads no `.ts` file and still reports "no dependency violations". This example therefore pins TypeScript 6.0. TypeScript 7.1 and later work again.
+dependency-cruiser cannot use TypeScript 7.0 – it then reads no `.ts` file and still reports "no dependency violations". TypeScript 7.1 (stable on npm since December 17, 2026) works again, so this example now uses TypeScript 7.1.2. TypeScript 6.0 works as well. If you upgrade an existing project, check with `npm ls typescript` that your lockfile no longer pins 7.0.
 
 ## Tested with
 
 - Node.js 22.23
 - dependency-cruiser 18.9.1
-- TypeScript 6.0.3 (also tested with 7.1.1-rc)
+- TypeScript 7.1.2 (also tested with 6.0.3)
 - tsx 4.23
