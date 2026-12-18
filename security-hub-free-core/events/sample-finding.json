@@ -1,0 +1,20 @@
+{
+  "version": "0",
+  "id": "11111111-2222-3333-4444-555555555555",
+  "detail-type": "Findings Imported V2",
+  "source": "aws.securityhub",
+  "account": "111122223333",
+  "time": "2026-12-18T08:00:00Z",
+  "region": "eu-central-1",
+  "resources": [],
+  "detail": {
+    "findings": [
+      {
+        "severity": "High",
+        "severity_id": 4,
+        "finding_info": { "title": "Example: publicly readable S3 bucket" },
+        "cloud": { "account": { "uid": "111122223333" }, "region": "eu-central-1" }
+      }
+    ]
+  }
+}

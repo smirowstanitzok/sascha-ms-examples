@@ -1,0 +1,23 @@
+{
+  "name": "security-hub-free-core-example",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Enable the free core of AWS Security Hub in three Regions with AWS CDK and email critical findings",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "synth": "cdk synth",
+    "pattern": "tsx scripts/print-pattern.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "aws-cdk": "2.1151.0",
+    "aws-cdk-lib": "2.279.0",
+    "constructs": "^10.8.1",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}
