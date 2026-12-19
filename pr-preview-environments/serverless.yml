@@ -1,0 +1,68 @@
+# serverless.yml
+service: kursbuch-api
+
+frameworkVersion: '4'
+
+stages:
+  default:
+    params:
+      tableDeletionPolicy: Delete
+      logRetentionDays: 3
+  prod:
+    params:
+      tableDeletionPolicy: Retain
+      logRetentionDays: 30
+
+provider:
+  name: aws
+  runtime: nodejs24.x
+  region: eu-central-1
+  architecture: arm64
+  memorySize: 256
+  timeout: 10
+  logRetentionInDays: ${param:logRetentionDays}
+  stackTags:
+    preview: ${env:PREVIEW, 'false'}
+    pr-number: ${env:PR_NUMBER, 'none'}
+    service: ${self:service}
+  environment:
+    TABLE_NAME: ${self:service}-${sls:stage}-kurse
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action:
+            - dynamodb:PutItem
+            - dynamodb:Scan
+          Resource:
+            - !GetAtt KurseTable.Arn
+
+functions:
+  listKurse:
+    handler: src/handler.listKurse
+    events:
+      - httpApi:
+          method: GET
+          path: /kurse
+  createKurs:
+    handler: src/handler.createKurs
+    events:
+      - httpApi:
+          method: POST
+          path: /kurse
+
+resources:
+  Resources:
+    KurseTable:
+      Type: AWS::DynamoDB::Table
+      DeletionPolicy: ${param:tableDeletionPolicy}
+      UpdateReplacePolicy: ${param:tableDeletionPolicy}
+      Properties:
+        TableName: ${self:service}-${sls:stage}-kurse
+        BillingMode: PAY_PER_REQUEST
+        AttributeDefinitions:
+          - AttributeName: id
+            AttributeType: S
+        KeySchema:
+          - AttributeName: id
+            KeyType: HASH

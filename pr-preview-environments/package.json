@@ -1,0 +1,24 @@
+{
+  "name": "pr-preview-environments",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test test/unit.test.ts",
+    "test:integration": "node --import tsx --test test/integration.test.ts",
+    "find-stale": "tsx scripts/find-stale-previews.ts"
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.1194.0",
+    "@aws-sdk/lib-dynamodb": "^3.1194.0"
+  },
+  "devDependencies": {
+    "@aws-sdk/client-cloudformation": "^3.1194.0",
+    "@types/aws-lambda": "^8.10.165",
+    "@types/node": "^22.10.0",
+    "serverless": "^4.23.16",
+    "tsx": "^4.21.0",
+    "typescript": "^7.1.2"
+  }
+}

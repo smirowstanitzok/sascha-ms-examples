@@ -1,0 +1,83 @@
+# .github/workflows/preview.yml
+name: Preview environment
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+env:
+  STAGE: pr-${{ github.event.pull_request.number }}
+  PR_NUMBER: ${{ github.event.pull_request.number }}
+  PREVIEW: 'true'
+  AWS_REGION: eu-central-1
+
+jobs:
+  deploy:
+    if: github.event.action != 'closed' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    environment: preview
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.PREVIEW_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+          role-session-name: preview-${{ github.event.pull_request.number }}
+      - name: Deploy
+        run: npx serverless deploy --stage "$STAGE" --region "$AWS_REGION"
+        env:
+          SERVERLESS_ACCESS_KEY: ${{ secrets.SERVERLESS_ACCESS_KEY }}
+      - name: Read API URL
+        id: url
+        run: |
+          url=$(aws cloudformation describe-stacks --stack-name "kursbuch-api-$STAGE" \
+            --query "Stacks[0].Outputs[?OutputKey=='HttpApiUrl'].OutputValue" --output text)
+          echo "api_url=$url" >> "$GITHUB_OUTPUT"
+      - name: Integration tests
+        run: npm run test:integration
+        env:
+          API_URL: ${{ steps.url.outputs.api_url }}
+      - name: Summary
+        run: |
+          echo "### Preview environment $STAGE" >> "$GITHUB_STEP_SUMMARY"
+          echo "API: $API_URL" >> "$GITHUB_STEP_SUMMARY"
+        env:
+          API_URL: ${{ steps.url.outputs.api_url }}
+
+  remove:
+    if: github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    environment: preview
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.PREVIEW_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+      - name: Remove preview
+        run: npx serverless remove --stage "$STAGE" --region "$AWS_REGION"
+        env:
+          SERVERLESS_ACCESS_KEY: ${{ secrets.SERVERLESS_ACCESS_KEY }}

@@ -1,0 +1,58 @@
+# .github/workflows/preview-cleanup.yml
+name: Preview cleanup
+
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: preview-cleanup
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    environment: preview
+    timeout-minutes: 45
+    env:
+      AWS_REGION: eu-central-1
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.PREVIEW_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+      - name: Find stale previews
+        id: stale
+        run: |
+          stages=$(npm run --silent find-stale)
+          echo "Found: ${stages:-none}"
+          {
+            echo "stages<<EOF"
+            echo "$stages"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MAX_AGE_HOURS: '72'
+      - name: Remove
+        if: steps.stale.outputs.stages != ''
+        run: |
+          while read -r stage; do
+            [ -z "$stage" ] && continue
+            echo "Removing $stage"
+            npx serverless remove --stage "$stage" --region "$AWS_REGION" || echo "::warning::$stage could not be removed"
+          done <<< "$STAGES"
+        env:
+          STAGES: ${{ steps.stale.outputs.stages }}
+          SERVERLESS_ACCESS_KEY: ${{ secrets.SERVERLESS_ACCESS_KEY }}
