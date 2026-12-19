@@ -13,7 +13,7 @@
     "constructs": "^10.8.1"
   },
   "devDependencies": {
-    "@types/node": "^22.20.7",
+    "@types/node": "^26.0.0",
     "aws-cdk": "2.1149.0",
     "jsonata": "2.0.6",
     "typescript": "^7.0.2"

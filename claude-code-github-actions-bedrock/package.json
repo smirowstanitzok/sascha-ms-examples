@@ -11,7 +11,7 @@
     "gate": "node scripts/review-gate.ts"
   },
   "devDependencies": {
-    "@types/node": "^22.20.8",
+    "@types/node": "^26.0.0",
     "typescript": "^7.1.2"
   }
 }
