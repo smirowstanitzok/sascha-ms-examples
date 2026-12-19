@@ -1,0 +1,45 @@
+# serverless.yml
+service: bike-rental-price
+frameworkVersion: '4'
+
+provider:
+  name: aws
+  runtime: nodejs24.x
+  architecture: arm64
+  region: eu-central-1
+  memorySize: 512
+  timeout: 5
+  environment:
+    DISCOUNT_PARAMETER: /bike-rental/discount-percent
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action: ssm:GetParameter
+          Resource: arn:aws:ssm:${aws:region}:${aws:accountId}:parameter/bike-rental/discount-percent
+
+build:
+  esbuild:
+    bundle: true
+    minify: false
+    # ESM output; the Framework adds the createRequire banner itself
+    format: esm
+    outExtension:
+      '.js': '.mjs'
+
+functions:
+  price:
+    handler: src/handler.handler
+    events:
+      - httpApi:
+          path: /price
+          method: get
+
+resources:
+  Resources:
+    DiscountParameter:
+      Type: AWS::SSM::Parameter
+      Properties:
+        Name: /bike-rental/discount-percent
+        Type: String
+        Value: '10'

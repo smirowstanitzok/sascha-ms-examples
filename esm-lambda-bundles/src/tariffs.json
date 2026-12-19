@@ -1,0 +1,5 @@
+{
+  "city": { "baseCents": 100, "perHalfHourCents": 150, "dailyCapCents": 1800 },
+  "ebike": { "baseCents": 200, "perHalfHourCents": 250, "dailyCapCents": 3500 },
+  "cargo": { "baseCents": 300, "perHalfHourCents": 300, "dailyCapCents": 4000 }
+}

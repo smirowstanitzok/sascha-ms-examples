@@ -168,6 +168,7 @@ Every folder is a small, self-contained project with its own `README.md`, `packa
 | [`lambda-canary-deployment`](./lambda-canary-deployment) | Serverless · Lambda · Canary deployment · CodeDeploy · CloudWatch alarm · AWS CDK · Vitest · TypeScript | [Lambda canary deployments with CDK and alarm rollback](https://sascha-ms.de/en/lambda-canary-deployments-cdk) · [DE](https://sascha-ms.de/2026/4291-lambda-canary-deployment) |
 | [`athena-duckdb-lambda`](./athena-duckdb-lambda) | Serverless · Amazon Athena · DuckDB engine (preview) · Lambda · DPU limits · AWS CDK · Node.js test runner · TypeScript | [Athena DuckDB from Lambda: a TypeScript guide](https://sascha-ms.de/en/athena-duckdb-lambda-typescript) · [DE](https://sascha-ms.de/2026/4681-athena-duckdb-lambda) |
 | [`api-gateway-sqs`](./api-gateway-sqs) | Serverless · API Gateway (REST) · SQS direct integration · VTL mapping · Request validation · Lambda · DynamoDB · Serverless Framework · Vitest · TypeScript | [API Gateway SQS integration: buffer requests without Lambda](https://sascha-ms.de/en/api-gateway-sqs-integration) · [DE](https://sascha-ms.de/2026/5193-api-gateway-sqs-integration) |
+| [`esm-lambda-bundles`](./esm-lambda-bundles) | Serverless · Lambda · ES modules · esbuild · createRequire banner · Top-level await · SSM Parameter Store · Serverless Framework · AWS CDK · Node.js test runner · TypeScript | [ESM in Lambda: bundle TypeScript cleanly with esbuild](https://sascha-ms.de/en/esm-lambda-typescript-esbuild) · [DE](https://sascha-ms.de/2026/6158-esm-in-lambda) |
 
 ## How to use
 
