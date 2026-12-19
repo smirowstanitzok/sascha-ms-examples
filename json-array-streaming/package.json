@@ -12,7 +12,7 @@
     "synth": "cdk synth"
   },
   "dependencies": {
-    "@aws-sdk/client-s3": "3.1190.0",
+    "@aws-sdk/client-s3": "3.1194.0",
     "stream-chain": "4.4.2",
     "stream-json": "3.9.0"
   },
