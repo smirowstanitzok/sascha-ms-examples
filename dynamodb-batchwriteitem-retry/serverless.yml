@@ -1,0 +1,61 @@
+# serverless.yml
+service: ticketshop-order-import
+frameworkVersion: '4'
+
+provider:
+  name: aws
+  runtime: nodejs24.x
+  architecture: arm64
+  region: eu-central-1
+  memorySize: 512
+  timeout: 60
+  environment:
+    ORDERS_TABLE: !Ref OrdersTable
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action:
+            - dynamodb:BatchWriteItem
+          Resource: !GetAtt OrdersTable.Arn
+
+functions:
+  importOrders:
+    handler: src/handler.handler
+    events:
+      - sqs:
+          arn: !GetAtt OrderQueue.Arn
+          batchSize: 100
+          maximumBatchingWindow: 5
+          functionResponseType: ReportBatchItemFailures
+
+resources:
+  Resources:
+    OrdersTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        BillingMode: PAY_PER_REQUEST
+        AttributeDefinitions:
+          - AttributeName: orderId
+            AttributeType: S
+        KeySchema:
+          - AttributeName: orderId
+            KeyType: HASH
+
+    OrderQueue:
+      Type: AWS::SQS::Queue
+      Properties:
+        # at least six times the function timeout
+        VisibilityTimeout: 360
+        RedrivePolicy:
+          deadLetterTargetArn: !GetAtt OrderDeadLetterQueue.Arn
+          maxReceiveCount: 5
+
+    OrderDeadLetterQueue:
+      Type: AWS::SQS::Queue
+      Properties:
+        MessageRetentionPeriod: 1209600
+
+  Outputs:
+    OrderQueueUrl:
+      Value: !Ref OrderQueue
