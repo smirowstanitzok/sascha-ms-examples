@@ -1,0 +1,123 @@
+# serverless.yml
+service: library-covers
+frameworkVersion: '4'
+
+params:
+  default:
+    alarmEmail: team@example.com
+
+provider:
+  name: aws
+  runtime: nodejs22.x
+  architecture: arm64
+  region: eu-central-1
+  logRetentionInDays: 14
+  iam:
+    role:
+      statements:
+        # Read only from the input, write only to the output
+        - Effect: Allow
+          Action: s3:GetObject
+          Resource: arn:aws:s3:::${self:custom.bucketName}/uploads/*
+        - Effect: Allow
+          Action: s3:PutObject
+          Resource: arn:aws:s3:::${self:custom.bucketName}/meta/*
+        - Effect: Allow
+          Action: sqs:SendMessage
+          Resource: !GetAtt RecheckQueue.Arn
+
+custom:
+  bucketName: library-covers-${sls:stage}-${aws:accountId}
+
+functions:
+  coverMeta:
+    handler: src/handler.handler
+    timeout: 10
+    reservedConcurrency: 5 # brake: this use case never needs more parallel calls
+    events:
+      - s3:
+          bucket: ${self:custom.bucketName}
+          event: s3:ObjectCreated:*
+          rules:
+            - prefix: uploads/ # meta/ never triggers the function
+
+  recheck:
+    handler: src/recheck.handler
+    timeout: 20
+    environment:
+      RECHECK_QUEUE_URL: !Ref RecheckQueue
+    events:
+      - sqs:
+          arn: !GetAtt RecheckQueue.Arn
+          batchSize: 10
+          functionResponseType: ReportBatchItemFailures
+
+resources:
+  extensions:
+    # Pin recursion detection explicitly so nobody turns it off silently
+    CoverMetaLambdaFunction:
+      Properties:
+        RecursiveLoop: Terminate
+    RecheckLambdaFunction:
+      Properties:
+        RecursiveLoop: Terminate
+
+  Resources:
+    RecheckDlq:
+      Type: AWS::SQS::Queue
+      Properties:
+        MessageRetentionPeriod: 1209600
+
+    RecheckQueue:
+      Type: AWS::SQS::Queue
+      Properties:
+        VisibilityTimeout: 120 # 6 x the function timeout
+        RedrivePolicy:
+          deadLetterTargetArn: !GetAtt RecheckDlq.Arn
+          maxReceiveCount: 5
+
+    LoopAlarmTopic:
+      Type: AWS::SNS::Topic
+
+    LoopAlarmMail:
+      Type: AWS::SNS::Subscription
+      Properties:
+        TopicArn: !Ref LoopAlarmTopic
+        Protocol: email
+        Endpoint: ${param:alarmEmail}
+
+    CoverMetaLoopAlarm:
+      Type: AWS::CloudWatch::Alarm
+      Properties:
+        AlarmDescription: Lambda stopped an infinite loop in coverMeta
+        Namespace: AWS/Lambda
+        MetricName: RecursiveInvocationsDropped
+        Dimensions:
+          - Name: FunctionName
+            Value: !Ref CoverMetaLambdaFunction
+        Statistic: Sum
+        Period: 300
+        EvaluationPeriods: 1
+        Threshold: 0
+        ComparisonOperator: GreaterThanThreshold
+        TreatMissingData: notBreaching
+        AlarmActions:
+          - !Ref LoopAlarmTopic
+
+    RecheckLoopAlarm:
+      Type: AWS::CloudWatch::Alarm
+      Properties:
+        AlarmDescription: Lambda stopped an infinite loop in recheck
+        Namespace: AWS/Lambda
+        MetricName: RecursiveInvocationsDropped
+        Dimensions:
+          - Name: FunctionName
+            Value: !Ref RecheckLambdaFunction
+        Statistic: Sum
+        Period: 300
+        EvaluationPeriods: 1
+        Threshold: 0
+        ComparisonOperator: GreaterThanThreshold
+        TreatMissingData: notBreaching
+        AlarmActions:
+          - !Ref LoopAlarmTopic
