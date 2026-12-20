@@ -6,6 +6,7 @@ Every folder is a small, self-contained project with its own `README.md`, `packa
 
 | Example | Topic | Article |
 | --- | --- | --- |
+| [`bedrock-tool-use-agent`](./bedrock-tool-use-agent) | AI · Amazon Bedrock · Converse API · Tool use · Agent loop · Lambda · AWS CDK · aws-sdk-client-mock · Vitest · TypeScript | [Bedrock tool use in TypeScript: an agent loop on Lambda](https://sascha-ms.de/en/bedrock-tool-use-typescript-lambda) · [DE](https://sascha-ms.de/2026/6219-bedrock-tool-use-typescript) |
 | [`require-esm-lambda`](./require-esm-lambda) | Node.js · ERR_REQUIRE_ESM · require(esm) · ES modules · Lambda runtime flags · esbuild · dynamic import() · Serverless Framework · node:test · TypeScript | [Fix ERR_REQUIRE_ESM: require(esm) in Node.js and Lambda](https://sascha-ms.de/en/fix-err-require-esm-lambda) · [DE](https://sascha-ms.de/2026/6194-err-require-esm-beheben) |
 | [`llm-code-testing`](./llm-code-testing) | AI · Amazon Bedrock · Converse API · unit tests · aws-sdk-client-mock · Vitest · Zod contract · fixtures · live smoke test · Serverless Framework · TypeScript | [Testing LLM code: mock Bedrock calls with Vitest](https://sascha-ms.de/en/testing-llm-code-bedrock-vitest) |
 | [`lambda-recursive-loop-guard`](./lambda-recursive-loop-guard) | Serverless · Lambda · Recursive loop detection · S3 event filters · SQS hop counter · CloudWatch alarm · Serverless Framework · AWS CDK · Node.js test runner · TypeScript | [Stop a Lambda infinite loop with recursion detection](https://sascha-ms.de/en/lambda-infinite-loop) |
