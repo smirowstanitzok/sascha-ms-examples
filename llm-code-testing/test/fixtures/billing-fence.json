@@ -1,0 +1,5 @@
+{
+  "message": "I was charged twice for December 3. Could you check that?",
+  "modelAnswer": "Sure, here is the classification:\n```json\n{\"category\": \"billing\", \"urgent\": false, \"summary\": \"Double charge on December 3\"}\n```",
+  "expected": { "category": "billing", "urgent": false }
+}

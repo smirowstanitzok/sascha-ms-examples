@@ -1,0 +1,30 @@
+# serverless.yml
+service: bikeshop-support-classifier
+frameworkVersion: "4"
+
+provider:
+  name: aws
+  runtime: nodejs22.x
+  region: eu-central-1
+  architecture: arm64
+  memorySize: 512
+  timeout: 20
+  environment:
+    MODEL_ID: ${param:modelId}
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action:
+            - bedrock:InvokeModel
+          Resource:
+            - arn:aws:bedrock:${aws:region}:${aws:accountId}:inference-profile/*
+            - arn:aws:bedrock:*::foundation-model/*
+
+functions:
+  classify:
+    handler: src/handler.handler
+    events:
+      - httpApi:
+          path: /classify
+          method: post

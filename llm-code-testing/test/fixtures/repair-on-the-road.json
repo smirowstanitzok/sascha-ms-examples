@@ -1,0 +1,5 @@
+{
+  "message": "Hi, the chain on my rental bike just snapped down by the river. How do I get back?",
+  "modelAnswer": "{\"category\": \"repair\", \"urgent\": true, \"summary\": \"Chain snapped, customer is on the road\"}",
+  "expected": { "category": "repair", "urgent": true }
+}
