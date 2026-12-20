@@ -1,0 +1,29 @@
+# serverless.yml
+service: bike-rental-prices
+frameworkVersion: '4'
+
+provider:
+  name: aws
+  runtime: nodejs24.x
+  region: eu-central-1
+  architecture: arm64
+  memorySize: 256
+
+build:
+  esbuild:
+    # bundle: true is the default – set here for clarity.
+    bundle: true
+    minify: false
+    sourcemap:
+      type: linked
+      setNodeOptions: true
+
+functions:
+  price:
+    handler: src/handler-require.handler
+    events:
+      - httpApi:
+          path: /price
+          method: get
+  runtimeCheck:
+    handler: src/check.handler
