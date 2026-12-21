@@ -1,0 +1,92 @@
+# serverless.yml
+service: wheelworks-cost-check
+frameworkVersion: '4'
+
+provider:
+  name: aws
+  runtime: nodejs22.x
+  region: eu-central-1
+  architecture: arm64
+  memorySize: 256
+  timeout: 30
+  # Applied to the CloudFormation stack and propagated to its resources
+  stackTags:
+    team: bike-rental
+    service: cost-check
+    environment: ${sls:stage}
+  environment:
+    TEAM_TAG_VALUE: bike-rental
+    REPORT_TOPIC_ARN: !Ref CostCheckTopic
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action: ce:GetCostAndUsage
+          Resource: '*' # Cost Explorer has no resource ARNs
+        - Effect: Allow
+          Action: sns:Publish
+          Resource: !Ref CostCheckTopic
+
+functions:
+  costCheck:
+    handler: src/cost-report.handler
+    events:
+      # Every Monday at 7 am UTC – in time for planning
+      - schedule: cron(0 7 ? * MON *)
+
+resources:
+  Resources:
+    CostCheckTopic:
+      Type: AWS::SNS::Topic
+      Properties:
+        TopicName: ${self:service}-${sls:stage}
+    CostCheckMail:
+      Type: AWS::SNS::Subscription
+      Properties:
+        TopicArn: !Ref CostCheckTopic
+        Protocol: email
+        Endpoint: ${param:reportEmail, 'team-bike-rental@example.com'}
+    TeamBudget:
+      Type: AWS::Budgets::Budget
+      Properties:
+        Budget:
+          BudgetName: team-bike-rental-${sls:stage}
+          BudgetType: COST
+          TimeUnit: MONTHLY
+          BudgetLimit:
+            Amount: ${param:monthlyBudget, '200'}
+            Unit: USD
+          CostFilters:
+            TagKeyValue:
+              - user:team$bike-rental
+        NotificationsWithSubscribers:
+          - Notification:
+              NotificationType: FORECASTED
+              ComparisonOperator: GREATER_THAN
+              Threshold: 100
+              ThresholdType: PERCENTAGE
+            Subscribers:
+              - SubscriptionType: SNS
+                Address: !Ref CostCheckTopic
+          - Notification:
+              NotificationType: ACTUAL
+              ComparisonOperator: GREATER_THAN
+              Threshold: 80
+              ThresholdType: PERCENTAGE
+            Subscribers:
+              - SubscriptionType: SNS
+                Address: !Ref CostCheckTopic
+    # Allow AWS Budgets to publish to the topic
+    CostCheckTopicPolicy:
+      Type: AWS::SNS::TopicPolicy
+      Properties:
+        Topics:
+          - !Ref CostCheckTopic
+        PolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+            - Effect: Allow
+              Principal:
+                Service: budgets.amazonaws.com
+              Action: sns:Publish
+              Resource: !Ref CostCheckTopic
