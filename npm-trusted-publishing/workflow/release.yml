@@ -1,0 +1,30 @@
+# .github/workflows/release.yml
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+  id-token: write # required: lets GitHub issue the OIDC token
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest # only GitHub-hosted runners are supported
+    environment: npm-release
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - name: Ensure npm version for trusted publishing
+        run: |
+          npm install -g npm@11
+          npm --version
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Publish (no token, via OIDC)
+        run: npm publish
