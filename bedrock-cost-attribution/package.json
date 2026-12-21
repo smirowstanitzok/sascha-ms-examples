@@ -1,0 +1,25 @@
+{
+  "name": "bedrock-cost-attribution",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Attribute Amazon Bedrock costs per team, app and request with application inference profiles, IAM tags and request metadata",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "estimate": "tsx scripts/estimate-costs.ts test/sample-logs.ndjson",
+    "synth": "cdk synth --app 'npx tsx cdk/app.ts'"
+  },
+  "dependencies": {
+    "@aws-sdk/client-bedrock-runtime": "^3.1194.0",
+    "@aws-sdk/client-sts": "^3.1194.0"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "^8.10.166",
+    "@types/node": "^22.0.0",
+    "aws-cdk-lib": "^2.279.0",
+    "constructs": "^10.8.1",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

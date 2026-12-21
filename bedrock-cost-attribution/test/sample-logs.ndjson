@@ -1,0 +1,4 @@
+{"modelId":"arn:aws:bedrock:eu-central-1:111122223333:application-inference-profile/abc123","requestMetadata":{"team":"workshop","feature":"damage-report","environment":"dev","model":"claude-haiku-4-5"},"input":{"inputTokenCount":1200},"output":{"outputTokenCount":150}}
+{"modelId":"arn:aws:bedrock:eu-central-1:111122223333:application-inference-profile/abc123","requestMetadata":{"team":"workshop","feature":"damage-report","environment":"dev","model":"claude-haiku-4-5"},"input":{"inputTokenCount":800},"output":{"outputTokenCount":250}}
+{"modelId":"arn:aws:bedrock:eu-central-1:111122223333:application-inference-profile/def456","requestMetadata":{"team":"service","feature":"customer-chat","environment":"dev","model":"claude-haiku-4-5","user_ref":"k-1042"},"input":{"inputTokenCount":3000},"output":{"outputTokenCount":600}}
+{"modelId":"eu.anthropic.claude-haiku-4-5-20251001-v1:0","input":{"inputTokenCount":500},"output":{"outputTokenCount":100}}

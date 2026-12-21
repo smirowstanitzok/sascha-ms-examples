@@ -1,0 +1,108 @@
+# serverless.yml
+service: radwerk-ai
+frameworkVersion: '4'
+
+provider:
+  name: aws
+  runtime: nodejs22.x
+  architecture: arm64
+  region: eu-central-1
+  stage: ${opt:stage, 'dev'}
+  environment:
+    STAGE: ${sls:stage}
+    MODEL_FAMILY: claude-haiku-4-5
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action:
+            - bedrock:InvokeModel
+          Resource:
+            - !GetAtt WorkshopProfile.InferenceProfileArn
+            - !GetAtt ServiceProfile.InferenceProfileArn
+            - arn:aws:bedrock:${aws:region}:${aws:accountId}:inference-profile/eu.anthropic.claude-haiku-4-5-20251001-v1:0
+            - arn:aws:bedrock:*::foundation-model/anthropic.claude-haiku-4-5-20251001-v1:0
+
+functions:
+  damageReport:
+    handler: src/handlers/damage-report.handler
+    timeout: 29
+    environment:
+      MODEL_ID: !GetAtt WorkshopProfile.InferenceProfileArn
+    events:
+      - httpApi: 'POST /damage'
+  customerChat:
+    handler: src/handlers/customer-chat.handler
+    timeout: 29
+    environment:
+      MODEL_ID: !GetAtt ServiceProfile.InferenceProfileArn
+    events:
+      - httpApi: 'POST /chat'
+
+resources:
+  Resources:
+    WorkshopProfile:
+      Type: AWS::Bedrock::ApplicationInferenceProfile
+      Properties:
+        InferenceProfileName: radwerk-${sls:stage}-damage-report
+        Description: Summarize damage reports for the workshop
+        ModelSource:
+          CopyFrom: arn:aws:bedrock:${aws:region}:${aws:accountId}:inference-profile/eu.anthropic.claude-haiku-4-5-20251001-v1:0
+        Tags:
+          - Key: team
+            Value: workshop
+          - Key: feature
+            Value: damage-report
+          - Key: environment
+            Value: ${sls:stage}
+    ServiceProfile:
+      Type: AWS::Bedrock::ApplicationInferenceProfile
+      Properties:
+        InferenceProfileName: radwerk-${sls:stage}-customer-chat
+        Description: Customer chat of the service team
+        ModelSource:
+          CopyFrom: arn:aws:bedrock:${aws:region}:${aws:accountId}:inference-profile/eu.anthropic.claude-haiku-4-5-20251001-v1:0
+        Tags:
+          - Key: team
+            Value: service
+          - Key: feature
+            Value: customer-chat
+          - Key: environment
+            Value: ${sls:stage}
+
+    # Target for the Bedrock invocation logs (the setting applies per account and Region)
+    InvocationLogGroup:
+      Type: AWS::Logs::LogGroup
+      Properties:
+        LogGroupName: /radwerk/bedrock-invocations-${sls:stage}
+        RetentionInDays: 30
+    BedrockLoggingRole:
+      Type: AWS::IAM::Role
+      Properties:
+        AssumeRolePolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+            - Effect: Allow
+              Principal:
+                Service: bedrock.amazonaws.com
+              Action: sts:AssumeRole
+              Condition:
+                StringEquals:
+                  aws:SourceAccount: ${aws:accountId}
+        Policies:
+          - PolicyName: write-invocation-logs
+            PolicyDocument:
+              Version: '2012-10-17'
+              Statement:
+                - Effect: Allow
+                  Action:
+                    - logs:CreateLogStream
+                    - logs:PutLogEvents
+                  # The log group ARN already ends with ":*" and therefore covers all streams
+                  Resource: !GetAtt InvocationLogGroup.Arn
+
+  Outputs:
+    InvocationLogGroupName:
+      Value: !Ref InvocationLogGroup
+    BedrockLoggingRoleArn:
+      Value: !GetAtt BedrockLoggingRole.Arn
