@@ -1,0 +1,82 @@
+# serverless.yml
+service: library-graphql
+
+frameworkVersion: "4"
+
+provider:
+  name: aws
+  runtime: nodejs24.x
+  architecture: arm64
+  region: eu-central-1
+  memorySize: 512
+  timeout: 10
+  environment:
+    BOOKS_TABLE: !Ref BooksTable
+    MEMBERS_TABLE: !Ref MembersTable
+    LOANS_TABLE: !Ref LoansTable
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action:
+            - dynamodb:BatchGetItem
+          Resource:
+            - !GetAtt BooksTable.Arn
+            - !GetAtt MembersTable.Arn
+        - Effect: Allow
+          Action:
+            - dynamodb:Query
+          Resource:
+            - !GetAtt LoansTable.Arn
+
+functions:
+  graphql:
+    handler: src/handler.handler
+    events:
+      - httpApi:
+          path: /graphql
+          method: post
+
+resources:
+  Resources:
+    BooksTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        BillingMode: PAY_PER_REQUEST
+        AttributeDefinitions:
+          - AttributeName: bookId
+            AttributeType: S
+        KeySchema:
+          - AttributeName: bookId
+            KeyType: HASH
+    MembersTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        BillingMode: PAY_PER_REQUEST
+        AttributeDefinitions:
+          - AttributeName: memberId
+            AttributeType: S
+        KeySchema:
+          - AttributeName: memberId
+            KeyType: HASH
+    LoansTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        BillingMode: PAY_PER_REQUEST
+        AttributeDefinitions:
+          - AttributeName: branchId
+            AttributeType: S
+          - AttributeName: loanId
+            AttributeType: S
+        KeySchema:
+          - AttributeName: branchId
+            KeyType: HASH
+          - AttributeName: loanId
+            KeyType: RANGE
+  Outputs:
+    BooksTableName:
+      Value: !Ref BooksTable
+    MembersTableName:
+      Value: !Ref MembersTable
+    LoansTableName:
+      Value: !Ref LoansTable

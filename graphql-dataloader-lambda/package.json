@@ -1,0 +1,24 @@
+{
+  "name": "library-graphql-dataloader",
+  "version": "1.0.0",
+  "description": "GraphQL in AWS Lambda without the N+1 problem: DataLoader + DynamoDB BatchGetItem",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.1195.0",
+    "@aws-sdk/lib-dynamodb": "^3.1195.0",
+    "dataloader": "^2.2.3",
+    "graphql": "^17.1.0"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "^8.10.166",
+    "@types/node": "^22.20.8",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  },
+  "private": true,
+  "type": "commonjs"
+}
