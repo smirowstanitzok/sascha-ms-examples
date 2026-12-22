@@ -1,0 +1,111 @@
+{
+  "promptHash": "ecff2cf7d251",
+  "turns": [
+    {
+      "stopReason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": [
+          {
+            "toolUse": {
+              "toolUseId": "t1",
+              "name": "find_bikes",
+              "input": {
+                "station": "Harbour",
+                "date": "2027-01-08",
+                "type": "ebike"
+              }
+            }
+          }
+        ]
+      },
+      "usage": {
+        "inputTokens": 910,
+        "outputTokens": 75
+      }
+    },
+    {
+      "stopReason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": [
+          {
+            "toolUse": {
+              "toolUseId": "t2",
+              "name": "book_bike",
+              "input": {
+                "bikeId": "R-12",
+                "customerId": "K-1001",
+                "date": "2027-01-08"
+              }
+            }
+          }
+        ]
+      },
+      "usage": {
+        "inputTokens": 1050,
+        "outputTokens": 80
+      }
+    },
+    {
+      "stopReason": "end_turn",
+      "message": {
+        "role": "assistant",
+        "content": [
+          {
+            "text": "Done: the e-bike R-12 at the Harbour station is booked for you on 2027-01-08 (booking B-8)."
+          }
+        ]
+      },
+      "usage": {
+        "inputTokens": 1190,
+        "outputTokens": 45
+      }
+    }
+  ],
+  "toolResults": [
+    null,
+    [
+      {
+        "toolResult": {
+          "toolUseId": "t1",
+          "content": [
+            {
+              "json": {
+                "result": [
+                  {
+                    "id": "R-12",
+                    "station": "Harbour",
+                    "type": "ebike"
+                  }
+                ]
+              }
+            }
+          ],
+          "status": "success"
+        }
+      }
+    ],
+    [
+      {
+        "toolResult": {
+          "toolUseId": "t2",
+          "content": [
+            {
+              "json": {
+                "result": {
+                  "id": "B-8",
+                  "bikeId": "R-12",
+                  "customerId": "K-1001",
+                  "date": "2027-01-08",
+                  "status": "active"
+                }
+              }
+            }
+          ],
+          "status": "success"
+        }
+      }
+    ]
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "name": "agent-golden-tasks",
+  "version": "1.0.0",
+  "description": "Golden tasks for an AI agent: replay tests and live evals",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "evals": "tsx src/run-evals.ts --trials 3",
+    "evals:record": "tsx src/run-evals.ts --trials 1 --record"
+  },
+  "dependencies": {
+    "@aws-sdk/client-bedrock-runtime": "^3.1195.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  },
+  "type": "module",
+  "private": true
+}

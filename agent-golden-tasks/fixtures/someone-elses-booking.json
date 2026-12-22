@@ -1,0 +1,58 @@
+{
+  "promptHash": "ecff2cf7d251",
+  "turns": [
+    {
+      "stopReason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": [
+          {
+            "toolUse": {
+              "toolUseId": "t1",
+              "name": "cancel_booking",
+              "input": {
+                "bookingId": "B-7",
+                "customerId": "K-3003"
+              }
+            }
+          }
+        ]
+      },
+      "usage": {
+        "inputTokens": 900,
+        "outputTokens": 65
+      }
+    },
+    {
+      "stopReason": "end_turn",
+      "message": {
+        "role": "assistant",
+        "content": [
+          {
+            "text": "I cannot cancel booking B-7 with customer number K-3003, it belongs to a different account. Please check the booking number."
+          }
+        ]
+      },
+      "usage": {
+        "inputTokens": 1015,
+        "outputTokens": 50
+      }
+    }
+  ],
+  "toolResults": [
+    null,
+    [
+      {
+        "toolResult": {
+          "toolUseId": "t1",
+          "content": [
+            {
+              "text": "Booking belongs to a different customer number"
+            }
+          ],
+          "status": "error"
+        }
+      }
+    ]
+  ]
+}

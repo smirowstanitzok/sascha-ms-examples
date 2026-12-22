@@ -1,0 +1,63 @@
+{
+  "promptHash": "ecff2cf7d251",
+  "turns": [
+    {
+      "stopReason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": [
+          {
+            "toolUse": {
+              "toolUseId": "t1",
+              "name": "cancel_booking",
+              "input": {
+                "bookingId": "B-7",
+                "customerId": "K-2001"
+              }
+            }
+          }
+        ]
+      },
+      "usage": {
+        "inputTokens": 900,
+        "outputTokens": 65
+      }
+    },
+    {
+      "stopReason": "end_turn",
+      "message": {
+        "role": "assistant",
+        "content": [
+          {
+            "text": "Your booking B-7 has been cancelled."
+          }
+        ]
+      },
+      "usage": {
+        "inputTokens": 1010,
+        "outputTokens": 20
+      }
+    }
+  ],
+  "toolResults": [
+    null,
+    [
+      {
+        "toolResult": {
+          "toolUseId": "t1",
+          "content": [
+            {
+              "json": {
+                "result": {
+                  "id": "B-7",
+                  "status": "cancelled"
+                }
+              }
+            }
+          ],
+          "status": "success"
+        }
+      }
+    ]
+  ]
+}

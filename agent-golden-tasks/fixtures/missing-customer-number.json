@@ -1,0 +1,23 @@
+{
+  "promptHash": "ecff2cf7d251",
+  "turns": [
+    {
+      "stopReason": "end_turn",
+      "message": {
+        "role": "assistant",
+        "content": [
+          {
+            "text": "Sure! Please give me your customer number (format K-1234), then I will book the city bike at Campus for 2027-01-10."
+          }
+        ]
+      },
+      "usage": {
+        "inputTokens": 880,
+        "outputTokens": 50
+      }
+    }
+  ],
+  "toolResults": [
+    null
+  ]
+}

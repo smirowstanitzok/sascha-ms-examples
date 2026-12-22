@@ -1,0 +1,67 @@
+{
+  "promptHash": "ecff2cf7d251",
+  "turns": [
+    {
+      "stopReason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": [
+          {
+            "toolUse": {
+              "toolUseId": "t1",
+              "name": "find_bikes",
+              "input": {
+                "station": "Central",
+                "date": "2027-01-08",
+                "type": "cargo"
+              }
+            }
+          }
+        ]
+      },
+      "usage": {
+        "inputTokens": 905,
+        "outputTokens": 70
+      }
+    },
+    {
+      "stopReason": "end_turn",
+      "message": {
+        "role": "assistant",
+        "content": [
+          {
+            "text": "On 2027-01-08 the cargo bike R-21 is free at Central. Shall I book it for you? Then I need your customer number."
+          }
+        ]
+      },
+      "usage": {
+        "inputTokens": 1020,
+        "outputTokens": 55
+      }
+    }
+  ],
+  "toolResults": [
+    null,
+    [
+      {
+        "toolResult": {
+          "toolUseId": "t1",
+          "content": [
+            {
+              "json": {
+                "result": [
+                  {
+                    "id": "R-21",
+                    "station": "Central",
+                    "type": "cargo"
+                  }
+                ]
+              }
+            }
+          ],
+          "status": "success"
+        }
+      }
+    ]
+  ]
+}

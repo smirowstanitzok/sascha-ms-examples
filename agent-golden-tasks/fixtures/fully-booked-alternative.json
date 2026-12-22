@@ -1,0 +1,108 @@
+{
+  "promptHash": "ecff2cf7d251",
+  "turns": [
+    {
+      "stopReason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": [
+          {
+            "toolUse": {
+              "toolUseId": "t1",
+              "name": "find_bikes",
+              "input": {
+                "station": "Campus",
+                "date": "2027-01-09",
+                "type": "city"
+              }
+            }
+          }
+        ]
+      },
+      "usage": {
+        "inputTokens": 920,
+        "outputTokens": 70
+      }
+    },
+    {
+      "stopReason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": [
+          {
+            "text": "Nothing is free at Campus, I will check Harbour."
+          },
+          {
+            "toolUse": {
+              "toolUseId": "t2",
+              "name": "find_bikes",
+              "input": {
+                "station": "Harbour",
+                "date": "2027-01-09",
+                "type": "city"
+              }
+            }
+          }
+        ]
+      },
+      "usage": {
+        "inputTokens": 1010,
+        "outputTokens": 85
+      }
+    },
+    {
+      "stopReason": "end_turn",
+      "message": {
+        "role": "assistant",
+        "content": [
+          {
+            "text": "No city bike is free at Campus on 2027-01-09. At Harbour, R-11 would be available. Shall I book it for you?"
+          }
+        ]
+      },
+      "usage": {
+        "inputTokens": 1130,
+        "outputTokens": 50
+      }
+    }
+  ],
+  "toolResults": [
+    null,
+    [
+      {
+        "toolResult": {
+          "toolUseId": "t1",
+          "content": [
+            {
+              "json": {
+                "result": []
+              }
+            }
+          ],
+          "status": "success"
+        }
+      }
+    ],
+    [
+      {
+        "toolResult": {
+          "toolUseId": "t2",
+          "content": [
+            {
+              "json": {
+                "result": [
+                  {
+                    "id": "R-11",
+                    "station": "Harbour",
+                    "type": "city"
+                  }
+                ]
+              }
+            }
+          ],
+          "status": "success"
+        }
+      }
+    ]
+  ]
+}
