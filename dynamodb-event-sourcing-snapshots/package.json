@@ -1,0 +1,24 @@
+{
+  "name": "dynamodb-event-sourcing-snapshots",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Snapshots for an event store on DynamoDB (bike rental example, Serverless Framework, TypeScript)",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "read-units": "tsx scripts/read-units.ts",
+    "deploy": "serverless deploy"
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.1195.0",
+    "@aws-sdk/lib-dynamodb": "^3.1195.0"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "^8.10.150",
+    "@types/node": "^24.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.9.0",
+    "vitest": "^3.2.0"
+  }
+}

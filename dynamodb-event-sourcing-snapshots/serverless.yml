@@ -1,0 +1,129 @@
+# serverless.yml
+service: bike-rental-snapshots
+frameworkVersion: '4'
+
+provider:
+  name: aws
+  runtime: nodejs24.x
+  architecture: arm64
+  region: eu-central-1
+  memorySize: 512
+  timeout: 10
+  logRetentionInDays: 14
+  environment:
+    EVENTS_TABLE: !Ref BikeEventsTable
+    SNAPSHOT_TABLE: !Ref BikeSnapshotsTable
+    VIEW_TABLE: !Ref BikeStatusTable
+  iam:
+    role:
+      statements:
+        # Event store: read and append, never update or delete
+        - Effect: Allow
+          Action:
+            - dynamodb:Query
+            - dynamodb:PutItem
+          Resource: !GetAtt BikeEventsTable.Arn
+        # Snapshots: read and overwrite the latest state
+        - Effect: Allow
+          Action:
+            - dynamodb:GetItem
+            - dynamodb:PutItem
+          Resource: !GetAtt BikeSnapshotsTable.Arn
+        # Read model of the projection
+        - Effect: Allow
+          Action:
+            - dynamodb:GetItem
+            - dynamodb:PutItem
+          Resource: !GetAtt BikeStatusTable.Arn
+
+build:
+  esbuild:
+    bundle: true
+    minify: false
+
+functions:
+  command:
+    handler: src/handlers/command.handler
+    events:
+      - httpApi:
+          method: POST
+          path: /bikes/{bikeId}/{action}
+  projection:
+    handler: src/handlers/projection.handler
+    events:
+      - stream:
+          type: dynamodb
+          arn: !GetAtt BikeEventsTable.StreamArn
+          startingPosition: TRIM_HORIZON
+          batchSize: 100
+          maximumRetryAttempts: 5
+          bisectBatchOnFunctionError: true
+          functionResponseType: ReportBatchItemFailures
+          destinations:
+            onFailure:
+              type: sqs
+              arn: !GetAtt ProjectionDlq.Arn
+
+resources:
+  Resources:
+    BikeEventsTable:
+      Type: AWS::DynamoDB::Table
+      # The events are the truth: keep the table when the stack is removed
+      DeletionPolicy: Retain
+      UpdateReplacePolicy: Retain
+      Properties:
+        TableName: bike-events-${sls:stage}
+        BillingMode: PAY_PER_REQUEST
+        AttributeDefinitions:
+          - AttributeName: streamId
+            AttributeType: S
+          - AttributeName: version
+            AttributeType: N
+        KeySchema:
+          - AttributeName: streamId
+            KeyType: HASH
+          - AttributeName: version
+            KeyType: RANGE
+        StreamSpecification:
+          StreamViewType: NEW_IMAGE
+        PointInTimeRecoverySpecification:
+          PointInTimeRecoveryEnabled: true
+
+    # Snapshots are a cache: they can be rebuilt from the events at any time
+    BikeSnapshotsTable:
+      Type: AWS::DynamoDB::Table
+      DeletionPolicy: Delete
+      Properties:
+        TableName: bike-snapshots-${sls:stage}
+        BillingMode: PAY_PER_REQUEST
+        AttributeDefinitions:
+          - AttributeName: streamId
+            AttributeType: S
+        KeySchema:
+          - AttributeName: streamId
+            KeyType: HASH
+
+    BikeStatusTable:
+      Type: AWS::DynamoDB::Table
+      DeletionPolicy: Delete
+      Properties:
+        TableName: bike-status-${sls:stage}
+        BillingMode: PAY_PER_REQUEST
+        AttributeDefinitions:
+          - AttributeName: streamId
+            AttributeType: S
+        KeySchema:
+          - AttributeName: streamId
+            KeyType: HASH
+
+    ProjectionDlq:
+      Type: AWS::SQS::Queue
+      Properties:
+        QueueName: bike-projection-dlq-${sls:stage}
+        MessageRetentionPeriod: 1209600
+
+  Outputs:
+    EventsTableName:
+      Value: !Ref BikeEventsTable
+    SnapshotTableName:
+      Value: !Ref BikeSnapshotsTable
