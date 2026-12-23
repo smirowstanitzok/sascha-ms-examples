@@ -1,0 +1,28 @@
+{
+  "name": "cloudformation-express-mode-cdk",
+  "version": "1.0.0",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test scripts/*.test.ts",
+    "synth": "cdk synth",
+    "deploy:dev": "cdk deploy --express -c stage=dev",
+    "deploy:preview": "cdk deploy --express --rollback -c stage=preview",
+    "deploy:prod": "cdk deploy -c stage=prod",
+    "destroy:dev": "cdk destroy -c stage=dev",
+    "wait:ready": "tsx scripts/wait-until-ready.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "aws-cdk": "^2.1152.0",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.16",
+    "typescript": "~5.9.3"
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.1196.0",
+    "@aws-sdk/lib-dynamodb": "^3.1196.0",
+    "aws-cdk-lib": "^2.279.0",
+    "constructs": "^10.8.1"
+  },
+  "private": true
+}

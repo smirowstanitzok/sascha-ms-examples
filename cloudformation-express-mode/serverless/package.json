@@ -1,0 +1,20 @@
+{
+  "name": "cloudformation-express-mode-sls",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "deploy:dev": "serverless deploy --stage dev",
+    "deploy:preview": "serverless deploy --stage preview",
+    "deploy:prod": "serverless deploy --stage prod",
+    "remove:dev": "serverless remove --stage dev"
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.1196.0",
+    "@aws-sdk/lib-dynamodb": "^3.1196.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "~5.9.3"
+  }
+}

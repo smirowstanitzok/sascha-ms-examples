@@ -1,0 +1,51 @@
+# serverless.yml
+service: bike-rental-sls
+frameworkVersion: '4'
+
+# Values per stage: express only where speed matters more than safety
+params:
+  default:
+    deploymentMode: standard
+    disableRollback: false
+  dev:
+    deploymentMode: express
+    disableRollback: true
+  preview:
+    deploymentMode: express
+    disableRollback: false
+
+provider:
+  name: aws
+  runtime: nodejs22.x
+  region: eu-central-1
+  stage: ${opt:stage, 'dev'}
+  deploymentMode: ${param:deploymentMode}
+  disableRollback: ${param:disableRollback}
+  environment:
+    TABLE_NAME: ${self:service}-${sls:stage}-bikes
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action:
+            - dynamodb:Scan
+          Resource: !GetAtt BikesTable.Arn
+
+functions:
+  listBikes:
+    handler: src/list-bikes.handler
+    url: true
+
+resources:
+  Resources:
+    BikesTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        TableName: ${self:service}-${sls:stage}-bikes
+        BillingMode: PAY_PER_REQUEST
+        AttributeDefinitions:
+          - AttributeName: bikeId
+            AttributeType: S
+        KeySchema:
+          - AttributeName: bikeId
+            KeyType: HASH
