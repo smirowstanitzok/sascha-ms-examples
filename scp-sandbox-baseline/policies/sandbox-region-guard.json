@@ -1,0 +1,43 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "DenyOutsideSandboxRegion",
+      "Effect": "Deny",
+      "NotAction": [
+        "iam:*",
+        "sts:*",
+        "organizations:*",
+        "account:*",
+        "cloudfront:*",
+        "route53:*",
+        "waf:*",
+        "wafv2:*",
+        "support:*",
+        "health:*",
+        "budgets:*",
+        "ce:*",
+        "cur:*",
+        "billing:*",
+        "trustedadvisor:*"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "StringNotEquals": {
+          "aws:RequestedRegion": [
+            "eu-central-1"
+          ]
+        },
+        "ArnNotLike": {
+          "aws:PrincipalArn": [
+            "arn:aws:iam::*:role/OrganizationAccountAccessRole",
+            "arn:aws:iam::*:role/cdk-sbxguard-*"
+          ],
+          "bedrock:InferenceProfileArn": [
+            "arn:aws:bedrock:eu-central-1:*:inference-profile/eu.*"
+          ]
+        }
+      }
+    }
+  ]
+}

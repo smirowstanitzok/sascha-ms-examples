@@ -1,0 +1,71 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "DenyGuardChanges",
+      "Effect": "Deny",
+      "Action": [
+        "iam:Attach*",
+        "iam:Create*",
+        "iam:Delete*",
+        "iam:Detach*",
+        "iam:PassRole",
+        "iam:Put*",
+        "iam:Tag*",
+        "iam:Untag*",
+        "iam:Update*",
+        "lambda:Add*",
+        "lambda:Create*",
+        "lambda:Delete*",
+        "lambda:Put*",
+        "lambda:Remove*",
+        "lambda:Update*",
+        "events:Delete*",
+        "events:Disable*",
+        "events:Put*",
+        "events:Remove*",
+        "budgets:Delete*",
+        "budgets:Modify*",
+        "budgets:Update*",
+        "cloudformation:Delete*",
+        "cloudformation:Update*",
+        "cloudformation:CreateChangeSet",
+        "cloudformation:ExecuteChangeSet"
+      ],
+      "Resource": [
+        "arn:aws:iam::*:role/sandbox-guard-*",
+        "arn:aws:iam::*:policy/sandbox-guard-*",
+        "arn:aws:lambda:*:*:function:sandbox-guard-*",
+        "arn:aws:events:*:*:rule/sandbox-guard-*",
+        "arn:aws:budgets::*:budget/sandbox-guard-*",
+        "arn:aws:cloudformation:*:*:stack/SandboxGuard/*",
+        "arn:aws:cloudformation:*:*:stack/CDKToolkitGuard/*"
+      ],
+      "Condition": {
+        "ArnNotLike": {
+          "aws:PrincipalArn": [
+            "arn:aws:iam::*:role/OrganizationAccountAccessRole",
+            "arn:aws:iam::*:role/cdk-sbxguard-*"
+          ]
+        }
+      }
+    },
+    {
+      "Sid": "DenyBoundaryRemoval",
+      "Effect": "Deny",
+      "Action": [
+        "iam:DeleteRolePermissionsBoundary",
+        "iam:DeleteUserPermissionsBoundary"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "ArnNotLike": {
+          "aws:PrincipalArn": [
+            "arn:aws:iam::*:role/OrganizationAccountAccessRole",
+            "arn:aws:iam::*:role/cdk-sbxguard-*"
+          ]
+        }
+      }
+    }
+  ]
+}

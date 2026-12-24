@@ -1,0 +1,50 @@
+# serverless.yml
+# Creates the three SCPs in the management account and attaches them to the sandbox OU.
+# First run: npm run build:policies (creates policies/*.json)
+service: sandbox-scp-baseline
+
+provider:
+  name: aws
+  region: eu-central-1
+  stage: ${opt:stage, 'prod'}
+
+params:
+  default:
+    # ID of the sandbox OU, e.g. from: aws organizations list-organizational-units-for-parent
+    sandboxOuId: ${env:SANDBOX_OU_ID}
+
+resources:
+  Resources:
+    RegionGuardPolicy:
+      Type: AWS::Organizations::Policy
+      Properties:
+        Name: sandbox-region-guard
+        Description: Sandbox - only eu-central-1 plus global services
+        Type: SERVICE_CONTROL_POLICY
+        Content: ${file(./policies/sandbox-region-guard.json)}
+        TargetIds:
+          - ${param:sandboxOuId}
+
+    GuardProtectPolicy:
+      Type: AWS::Organizations::Policy
+      Properties:
+        Name: sandbox-guard-protect
+        Description: Sandbox - guard layer and boundaries cannot be changed
+        Type: SERVICE_CONTROL_POLICY
+        Content: ${file(./policies/sandbox-guard-protect.json)}
+        TargetIds:
+          - ${param:sandboxOuId}
+
+    CostHygienePolicy:
+      Type: AWS::Organizations::Policy
+      Properties:
+        Name: sandbox-cost-hygiene
+        Description: Sandbox - no long-term costs, no long-lived keys, no root
+        Type: SERVICE_CONTROL_POLICY
+        Content: ${file(./policies/sandbox-cost-hygiene.json)}
+        TargetIds:
+          - ${param:sandboxOuId}
+
+  Outputs:
+    RegionGuardPolicyId:
+      Value: !Ref RegionGuardPolicy
