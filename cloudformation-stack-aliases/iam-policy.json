@@ -1,0 +1,20 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ListStacks",
+      "Effect": "Allow",
+      "Action": "cloudformation:ListStacks",
+      "Resource": "*"
+    },
+    {
+      "Sid": "AliasForRentalStacks",
+      "Effect": "Allow",
+      "Action": ["cloudformation:SetAlias", "cloudformation:RemoveAlias"],
+      "Resource": [
+        "arn:aws:cloudformation:eu-central-1:111122223333:stack/test-rental-final/*",
+        "arn:aws:cloudformation:eu-central-1:111122223333:stack/poc-bookings-db/*"
+      ]
+    }
+  ]
+}

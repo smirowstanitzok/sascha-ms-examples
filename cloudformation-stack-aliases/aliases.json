@@ -1,0 +1,5 @@
+{
+  "test-rental-final": "prod-euc1-rental",
+  "poc-bookings-db": "prod-euc1-bookings-db",
+  "rental-api-dev": "dev-euc1-rental-api"
+}
