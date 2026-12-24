@@ -1,0 +1,10 @@
+{
+  "app": "npx tsx bin/sandbox-guard.ts",
+  "context": {
+    "trustedPrincipalArn": "arn:aws:iam::111122223333:role/developer",
+    "budgetEmail": "team@example.com",
+    "monthlyBudgetUsd": 50,
+    "allowedRegion": "eu-central-1"
+  },
+  "toolkitStackName": "CDKToolkitGuard"
+}

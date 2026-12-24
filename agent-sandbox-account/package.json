@@ -1,0 +1,26 @@
+{
+  "name": "agent-sandbox-guard",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "build": "tsc --noEmit",
+    "test": "vitest run",
+    "synth": "cdk synth"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "^8.10.152",
+    "@types/node": "^22.15.0",
+    "aws-cdk": "^2.1152.0",
+    "esbuild": "^0.25.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.0",
+    "vitest": "^3.2.0"
+  },
+  "dependencies": {
+    "@aws-sdk/client-cloudformation": "^3.1197.0",
+    "aws-cdk-lib": "^2.279.0",
+    "constructs": "^10.4.0"
+  },
+  "description": "Guardrails for an AWS sandbox account used by AI coding agents"
+}
