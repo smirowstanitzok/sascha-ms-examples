@@ -1,0 +1,41 @@
+# templates/bike-rental.yaml – the existing stack, now without data
+AWSTemplateFormatVersion: "2010-09-09"
+Resources:
+  RentBikeRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: lambda.amazonaws.com }
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: rent-bike-data
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: [dynamodb:GetItem, dynamodb:PutItem, dynamodb:UpdateItem]
+                Resource: !ImportValue bike-rental-data-BikesTableArn
+              - Effect: Allow
+                Action: s3:PutObject
+                Resource: !Sub
+                  - "${Arn}/*"
+                  - Arn: !ImportValue bike-rental-data-ReceiptsBucketArn
+
+  RentBikeFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: nodejs22.x
+      Handler: index.handler
+      Role: !GetAtt RentBikeRole.Arn
+      Environment:
+        Variables:
+          BIKES_TABLE: !ImportValue bike-rental-data-BikesTableName
+          RECEIPTS_BUCKET: !ImportValue bike-rental-data-ReceiptsBucketName
+      Code:
+        ZipFile: |
+          exports.handler = async () => ({ statusCode: 200, body: "ok" });

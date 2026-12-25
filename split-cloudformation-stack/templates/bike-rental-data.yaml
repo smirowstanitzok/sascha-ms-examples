@@ -1,0 +1,34 @@
+# templates/bike-rental-data.yaml – new stack for the data only
+AWSTemplateFormatVersion: "2010-09-09"
+Resources:
+  BikesTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: bikeId
+          AttributeType: S
+      KeySchema:
+        - AttributeName: bikeId
+          KeyType: HASH
+
+  ReceiptsBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+
+Outputs:
+  BikesTableName:
+    Value: !Ref BikesTable
+    Export: { Name: bike-rental-data-BikesTableName }
+  BikesTableArn:
+    Value: !GetAtt BikesTable.Arn
+    Export: { Name: bike-rental-data-BikesTableArn }
+  ReceiptsBucketName:
+    Value: !Ref ReceiptsBucket
+    Export: { Name: bike-rental-data-ReceiptsBucketName }
+  ReceiptsBucketArn:
+    Value: !GetAtt ReceiptsBucket.Arn
+    Export: { Name: bike-rental-data-ReceiptsBucketArn }
