@@ -6,6 +6,7 @@ Every folder is a small, self-contained project with its own `README.md`, `packa
 
 | Example | Topic | Article |
 | --- | --- | --- |
+| [`rfc-ai-review`](./rfc-ai-review) | AI · RFC review · Prompt template · Amazon Bedrock Converse · Structured outputs · Zod · Vitest · TypeScript | [Review an RFC with AI: Prompt Template and Script](https://sascha-ms.de/en/review-rfc-with-ai) · [DE](https://sascha-ms.de/2026/6716-rfc-mit-ki-gegenlesen) |
 | [`split-cloudformation-stack`](./split-cloudformation-stack) | AWS CloudFormation · Stack refactoring · Split stacks · cdk refactor · Fn::ImportValue · AWS CDK · Vitest · TypeScript | [Split a CloudFormation stack without losing data](https://sascha-ms.de/en/split-cloudformation-stack) · [DE](https://sascha-ms.de/2026/6706-cloudformation-stack-aufteilen) |
 | [`subpath-exports`](./subpath-exports) | npm · package.json exports · Subpath exports · Subpath patterns · tsdown · attw · publint · Vitest · TypeScript | [Subpath exports in package.json: multiple entry points](https://sascha-ms.de/en/package-json-subpath-exports) · [DE](https://sascha-ms.de/2026/6694-subpath-exports-package-json) |
 | [`cloudformation-stack-aliases`](./cloudformation-stack-aliases) | AWS CloudFormation · Stack alias · Rename stacks · Naming conventions · IAM · AWS SDK v3 · aws-sdk-client-mock · Vitest · TypeScript | [Rename a CloudFormation Stack with Stack Aliases](https://sascha-ms.de/en/rename-cloudformation-stack) · [DE](https://sascha-ms.de/2026/6676-cloudformation-stack-umbenennen) |
