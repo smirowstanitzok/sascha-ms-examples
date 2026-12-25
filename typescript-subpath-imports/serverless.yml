@@ -1,0 +1,25 @@
+# serverless.yml
+service: bookstore-api
+frameworkVersion: '4'
+
+provider:
+  name: aws
+  runtime: nodejs24.x
+  region: eu-central-1
+  architecture: arm64
+  environment:
+    BOOK_TABLE: bookstore-books-${sls:stage}
+
+build:
+  esbuild:
+    bundle: true
+    minify: false
+    sourcemap: true
+
+functions:
+  getBook:
+    handler: src/handlers/get-book.handler
+    events:
+      - httpApi:
+          path: /books/{isbn}
+          method: get

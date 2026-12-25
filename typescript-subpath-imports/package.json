@@ -1,0 +1,28 @@
+{
+  "name": "bookstore-api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#config": "./src/config.ts",
+    "#domain/*": "./src/domain/*.ts",
+    "#lib/*": "./src/lib/*.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --test",
+    "build": "esbuild src/handlers/get-book.ts --bundle --platform=node --target=node24 --format=esm --outfile=dist/get-book.mjs",
+    "synth": "cdk synth --app \"node infra/app.ts\""
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "aws-cdk": "^2.1152.0",
+    "aws-cdk-lib": "^2.279.0",
+    "constructs": "^10.8.1",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2"
+  },
+  "engines": {
+    "node": ">=22.18"
+  }
+}
