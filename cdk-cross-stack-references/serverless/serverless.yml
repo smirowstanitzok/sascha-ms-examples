@@ -1,0 +1,24 @@
+# serverless.yml – the bakery API service
+service: bakery-api
+provider:
+  name: aws
+  runtime: nodejs22.x
+  region: eu-central-1
+  environment:
+    ORDERS_TABLE:
+      Fn::GetStackOutput:
+        StackName: bakery-data-${sls:stage}
+        OutputName: OrdersTableName
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action: [dynamodb:GetItem, dynamodb:PutItem]
+          Resource:
+            Fn::GetStackOutput:
+              StackName: bakery-data-${sls:stage}
+              OutputName: OrdersTableArn
+
+functions:
+  placeOrder:
+    handler: handler.placeOrder
