@@ -1,0 +1,84 @@
+# serverless.yml
+service: backstube-belege
+frameworkVersion: '4'
+
+provider:
+  name: aws
+  runtime: nodejs24.x
+  architecture: arm64
+  region: eu-central-1
+  memorySize: 512
+  timeout: 180
+  logRetentionInDays: 14
+  environment:
+    TABLE_NAME: ${self:service}-${sls:stage}
+    MODEL_ID: eu.anthropic.claude-haiku-5-5
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action: s3:GetObject
+          Resource: arn:aws:s3:::${self:custom.bucket}/eingang/*
+        - Effect: Allow
+          Action: dynamodb:PutItem
+          Resource: !GetAtt BelegeTable.Arn
+        # Inference profile in your own Region ...
+        - Effect: Allow
+          Action: bedrock:InvokeModel
+          Resource: arn:aws:bedrock:${aws:region}:${aws:accountId}:inference-profile/eu.anthropic.claude-haiku-5-5
+        # ... and the model in the EU Regions, but only through this profile
+        - Effect: Allow
+          Action: bedrock:InvokeModel
+          Resource: arn:aws:bedrock:*::foundation-model/anthropic.claude-haiku-5-5
+          Condition:
+            StringEquals:
+              'bedrock:InferenceProfileArn': arn:aws:bedrock:${aws:region}:${aws:accountId}:inference-profile/eu.anthropic.claude-haiku-5-5
+
+custom:
+  bucket: ${self:service}-${aws:accountId}-${sls:stage}
+
+build:
+  esbuild:
+    bundle: true
+    minify: true
+    # Ship the Bedrock client in the version from package.json
+    # so that outputConfig is definitely known.
+    exclude:
+      - '@aws-sdk/*'
+      - '!@aws-sdk/client-bedrock-runtime'
+
+functions:
+  belegAuslesen:
+    handler: src/handler.handler
+    reservedConcurrency: 5
+    maximumRetryAttempts: 1
+    destinations:
+      onFailure:
+        type: sqs
+        arn: !GetAtt FehlerQueue.Arn
+    events:
+      - s3:
+          bucket: ${self:custom.bucket}
+          event: s3:ObjectCreated:*
+          rules:
+            - prefix: eingang/
+            - suffix: .pdf
+
+resources:
+  Resources:
+    BelegeTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        TableName: ${self:service}-${sls:stage}
+        BillingMode: PAY_PER_REQUEST
+        AttributeDefinitions:
+          - AttributeName: pk
+            AttributeType: S
+        KeySchema:
+          - AttributeName: pk
+            KeyType: HASH
+    FehlerQueue:
+      Type: AWS::SQS::Queue
+      Properties:
+        QueueName: ${self:service}-${sls:stage}-fehler
+        MessageRetentionPeriod: 1209600
