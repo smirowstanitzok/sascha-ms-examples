@@ -1,0 +1,17 @@
+{
+  "name": "property-based-testing-fast-check",
+  "version": "1.0.0",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@fast-check/vitest": "^0.6.2",
+    "@types/node": "^26.6.12",
+    "fast-check": "^5.0.1",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  },
+  "type": "module",
+  "private": true
+}
