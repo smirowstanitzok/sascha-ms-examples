@@ -1,0 +1,28 @@
+# serverless.yml
+service: bike-rental-quote
+
+provider:
+  name: aws
+  runtime: nodejs22.x
+  region: eu-central-1
+  # One line moves every function to Graviton
+  architecture: arm64
+  memorySize: 512
+  timeout: 10
+
+build:
+  esbuild:
+    bundle: true
+    minify: true
+
+functions:
+  quote:
+    handler: src/handler.handler
+    events:
+      - httpApi:
+          path: /quote
+          method: get
+  legacyReport:
+    handler: src/handler.handler
+    # Stays on x86 until its native dependency is replaced
+    architecture: x86_64
