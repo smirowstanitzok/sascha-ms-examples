@@ -1,0 +1,31 @@
+{
+  "name": "lambda-opentelemetry-migration",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Replace the AWS X-Ray SDK with OpenTelemetry in a Node.js Lambda function",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "synth": "cdk synth --app \"npx tsx cdk/app.ts\"",
+    "deploy:sls": "serverless deploy"
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.700.0",
+    "@aws-sdk/lib-dynamodb": "^3.700.0",
+    "@opentelemetry/api": "~1.9.0"
+  },
+  "devDependencies": {
+    "@opentelemetry/sdk-trace-node": "^2.0.0",
+    "@opentelemetry/sdk-trace-base": "^2.0.0",
+    "@types/aws-lambda": "^8.10.145",
+    "@types/node": "^22.10.0",
+    "aws-cdk": "^2.1000.0",
+    "aws-cdk-lib": "^2.200.0",
+    "aws-xray-sdk-core": "^3.10.0",
+    "constructs": "^10.4.0",
+    "esbuild": "^0.25.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0",
+    "vitest": "^3.0.0"
+  }
+}

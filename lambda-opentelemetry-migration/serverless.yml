@@ -1,0 +1,60 @@
+# serverless.yml
+service: library-loans
+frameworkVersion: '4'
+
+provider:
+  name: aws
+  runtime: nodejs22.x
+  architecture: arm64
+  region: eu-central-1
+  tracing:
+    lambda: true # Lambda service traces stay switched on
+  layers:
+    # Look up the current ARN for your Region in the ADOT docs
+    - arn:aws:lambda:eu-central-1:615299751070:layer:AWSOpenTelemetryDistroJs:18
+  environment:
+    LOANS_TABLE: !Ref LoansTable
+    MEMBER_API_URL: https://members.example.org
+    AWS_LAMBDA_EXEC_WRAPPER: /opt/otel-instrument
+    OTEL_SERVICE_NAME: library-loans
+    OTEL_NODE_ENABLED_INSTRUMENTATIONS: aws-sdk,aws-lambda,http,undici
+    # only traces, no Application Signals metrics (set to "true" if you want them)
+    OTEL_AWS_APPLICATION_SIGNALS_ENABLED: 'false'
+  iam:
+    role:
+      managedPolicies:
+        - arn:aws:iam::aws:policy/CloudWatchLambdaApplicationSignalsExecutionRolePolicy
+      statements:
+        - Effect: Allow
+          Action: dynamodb:PutItem
+          Resource: !GetAtt LoansTable.Arn
+
+build:
+  esbuild:
+    bundle: true
+    format: cjs
+    # use the AWS SDK from the Lambda runtime so the layer can instrument it
+    external:
+      - '@aws-sdk/*'
+
+functions:
+  borrowBook:
+    handler: src/borrow-book.handler
+    timeout: 10
+    events:
+      - httpApi:
+          path: /loans
+          method: post
+
+resources:
+  Resources:
+    LoansTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        BillingMode: PAY_PER_REQUEST
+        AttributeDefinitions:
+          - AttributeName: bookId
+            AttributeType: S
+        KeySchema:
+          - AttributeName: bookId
+            KeyType: HASH
