@@ -1,0 +1,101 @@
+# serverless.yml
+service: ticketshop-orders
+frameworkVersion: '4'
+
+provider:
+  name: aws
+  runtime: nodejs22.x
+  architecture: arm64
+  region: eu-central-1
+  tracing:
+    lambda: true
+  layers:
+    # Look up the current ARN for your Region in the ADOT docs
+    - arn:aws:lambda:eu-central-1:615299751070:layer:AWSOpenTelemetryDistroJs:18
+  environment:
+    AWS_LAMBDA_EXEC_WRAPPER: /opt/otel-instrument
+    OTEL_SERVICE_NAME: ticketshop-orders
+    OTEL_NODE_ENABLED_INSTRUMENTATIONS: aws-sdk,aws-lambda,http,undici
+    # Set explicitly: W3C traceparent for message attributes, X-Ray for AWS services
+    OTEL_PROPAGATORS: tracecontext,baggage,xray
+    OTEL_AWS_APPLICATION_SIGNALS_ENABLED: 'false'
+    ORDERS_QUEUE_URL: !Ref OrdersQueue
+    TICKETS_TABLE: !Ref TicketsTable
+    TICKET_BUS_NAME: ticketshop-${sls:stage}
+  iam:
+    role:
+      managedPolicies:
+        - arn:aws:iam::aws:policy/CloudWatchLambdaApplicationSignalsExecutionRolePolicy
+      statements:
+        - Effect: Allow
+          Action: sqs:SendMessage
+          Resource: !GetAtt OrdersQueue.Arn
+        - Effect: Allow
+          Action: dynamodb:PutItem
+          Resource: !GetAtt TicketsTable.Arn
+        - Effect: Allow
+          Action: events:PutEvents
+          Resource: arn:aws:events:${aws:region}:${aws:accountId}:event-bus/ticketshop-${sls:stage}
+
+build:
+  esbuild:
+    bundle: true
+    format: cjs
+    # Use the AWS SDK from the Lambda runtime so the layer can instrument it
+    external:
+      - '@aws-sdk/*'
+
+functions:
+  placeOrder:
+    handler: src/place-order.handler
+    events:
+      - httpApi:
+          path: /orders
+          method: post
+
+  issueTickets:
+    handler: src/issue-tickets.handler
+    timeout: 30
+    events:
+      - sqs:
+          arn: !GetAtt OrdersQueue.Arn
+          batchSize: 10
+          maximumBatchingWindow: 5
+          functionResponseType: ReportBatchItemFailures
+
+  sendConfirmation:
+    handler: src/send-confirmation.handler
+    events:
+      - eventBridge:
+          eventBus: ticketshop-${sls:stage}
+          pattern:
+            source:
+              - ticketshop.tickets
+            detail-type:
+              - TicketsIssued
+
+resources:
+  Resources:
+    OrdersDeadLetterQueue:
+      Type: AWS::SQS::Queue
+      Properties:
+        MessageRetentionPeriod: 1209600
+    OrdersQueue:
+      Type: AWS::SQS::Queue
+      Properties:
+        QueueName: ticket-orders-${sls:stage}
+        # At least 6x the consumer timeout
+        VisibilityTimeout: 180
+        RedrivePolicy:
+          deadLetterTargetArn: !GetAtt OrdersDeadLetterQueue.Arn
+          maxReceiveCount: 3
+    TicketsTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        BillingMode: PAY_PER_REQUEST
+        AttributeDefinitions:
+          - AttributeName: orderId
+            AttributeType: S
+        KeySchema:
+          - AttributeName: orderId
+            KeyType: HASH

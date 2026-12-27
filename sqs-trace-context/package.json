@@ -1,0 +1,28 @@
+{
+  "name": "sqs-trace-context",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Propagate OpenTelemetry trace context through Amazon SQS and EventBridge with Lambda",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "deploy": "serverless deploy"
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.700.0",
+    "@aws-sdk/client-eventbridge": "^3.700.0",
+    "@aws-sdk/client-sqs": "^3.700.0",
+    "@opentelemetry/api": "~1.9.0"
+  },
+  "devDependencies": {
+    "@opentelemetry/core": "^2.0.0",
+    "@opentelemetry/propagator-aws-xray": "^2.0.0",
+    "@opentelemetry/sdk-trace-base": "^2.0.0",
+    "@opentelemetry/sdk-trace-node": "^2.0.0",
+    "@types/aws-lambda": "^8.10.145",
+    "@types/node": "^22.10.0",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.7.0",
+    "vitest": "^3.0.0"
+  }
+}
