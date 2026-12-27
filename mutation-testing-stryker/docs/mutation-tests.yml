@@ -1,0 +1,31 @@
+# .github/workflows/mutation-tests.yml
+name: mutation-tests
+on:
+  pull_request:
+
+jobs:
+  stryker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Restore incremental report
+        uses: actions/cache@v4
+        with:
+          path: reports/stryker-incremental.json
+          key: stryker-${{ github.head_ref }}-${{ github.sha }}
+          restore-keys: |
+            stryker-${{ github.head_ref }}-
+            stryker-
+      - run: npx stryker run --incremental
+      - name: Upload HTML report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mutation-report
+          path: reports/mutation/mutation.html

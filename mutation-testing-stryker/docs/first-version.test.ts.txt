@@ -1,0 +1,25 @@
+// src/rental-price.test.ts (first version: 100% coverage, 64.52% mutation score)
+import { describe, expect, it } from 'vitest';
+import { calculatePrice } from './rental-price';
+
+describe('calculatePrice', () => {
+  it('charges a city bike for two hours', () => {
+    expect(calculatePrice({ bikeType: 'city', minutes: 120, isMember: false })).toBe(800);
+  });
+
+  it('charges an e-bike for a member', () => {
+    expect(calculatePrice({ bikeType: 'ebike', minutes: 60, isMember: true })).toBeGreaterThan(0);
+  });
+
+  it('caps the price for a long rental', () => {
+    expect(calculatePrice({ bikeType: 'city', minutes: 2000, isMember: false })).toBeLessThan(10000);
+  });
+
+  it('is free for a short ride', () => {
+    expect(calculatePrice({ bikeType: 'city', minutes: 5, isMember: false })).toBe(0);
+  });
+
+  it('rejects negative minutes', () => {
+    expect(() => calculatePrice({ bikeType: 'city', minutes: -1, isMember: false })).toThrow();
+  });
+});
