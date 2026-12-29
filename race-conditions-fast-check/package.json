@@ -1,0 +1,22 @@
+{
+  "name": "race-conditions-fast-check",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@fast-check/vitest": "^0.6.2",
+    "@types/aws-lambda": "^8.10.166",
+    "@types/node": "^26.6.12",
+    "fast-check": "^5.0.1",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.1198.0",
+    "@aws-sdk/lib-dynamodb": "^3.1198.0"
+  }
+}
