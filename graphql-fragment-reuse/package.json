@@ -1,0 +1,28 @@
+{
+  "name": "graphql-fragment-reuse",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check:operations": "tsx scripts/check-operations.ts operations",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "synth": "cdk synth"
+  },
+  "dependencies": {
+    "@apollo/server": "5.5.5",
+    "@as-integrations/aws-lambda": "4.1.0",
+    "graphql": "16.16.0"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "8.10.166",
+    "@types/node": "22.20.8",
+    "aws-cdk": "2.1152.0",
+    "aws-cdk-lib": "2.280.0",
+    "constructs": "10.8.1",
+    "esbuild": "0.28.2",
+    "tsx": "4.23.16",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  }
+}

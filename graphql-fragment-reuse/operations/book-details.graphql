@@ -1,0 +1,17 @@
+query BookDetails($id: ID!) {
+  book(id: $id) {
+    ...BookCard
+    recommendation { ...BookCard }
+    similar { ...BookCard }
+  }
+}
+
+query Catalogue {
+  books { ...BookCard }
+}
+
+fragment BookCard on Book {
+  id
+  title
+  author
+}

@@ -1,0 +1,76 @@
+query WholeSeries {
+  book(id: "1") {
+    b1: similar { ...BookWithNeighbours }
+    b2: similar { ...BookWithNeighbours }
+    b3: similar { ...BookWithNeighbours }
+    b4: similar { ...BookWithNeighbours }
+    b5: similar { ...BookWithNeighbours }
+    b6: similar { ...BookWithNeighbours }
+    b7: similar { ...BookWithNeighbours }
+    b8: similar { ...BookWithNeighbours }
+    b9: similar { ...BookWithNeighbours }
+    b10: similar { ...BookWithNeighbours }
+    b11: similar { ...BookWithNeighbours }
+    b12: similar { ...BookWithNeighbours }
+    b13: similar { ...BookWithNeighbours }
+    b14: similar { ...BookWithNeighbours }
+    b15: similar { ...BookWithNeighbours }
+    b16: similar { ...BookWithNeighbours }
+    b17: similar { ...BookWithNeighbours }
+    b18: similar { ...BookWithNeighbours }
+    b19: similar { ...BookWithNeighbours }
+    b20: similar { ...BookWithNeighbours }
+    b21: similar { ...BookWithNeighbours }
+    b22: similar { ...BookWithNeighbours }
+    b23: similar { ...BookWithNeighbours }
+    b24: similar { ...BookWithNeighbours }
+    b25: similar { ...BookWithNeighbours }
+    b26: similar { ...BookWithNeighbours }
+    b27: similar { ...BookWithNeighbours }
+    b28: similar { ...BookWithNeighbours }
+    b29: similar { ...BookWithNeighbours }
+    b30: similar { ...BookWithNeighbours }
+    b31: similar { ...BookWithNeighbours }
+    b32: similar { ...BookWithNeighbours }
+    b33: similar { ...BookWithNeighbours }
+    b34: similar { ...BookWithNeighbours }
+    b35: similar { ...BookWithNeighbours }
+    b36: similar { ...BookWithNeighbours }
+    b37: similar { ...BookWithNeighbours }
+    b38: similar { ...BookWithNeighbours }
+    b39: similar { ...BookWithNeighbours }
+    b40: similar { ...BookWithNeighbours }
+    b41: similar { ...BookWithNeighbours }
+    b42: similar { ...BookWithNeighbours }
+    b43: similar { ...BookWithNeighbours }
+    b44: similar { ...BookWithNeighbours }
+    b45: similar { ...BookWithNeighbours }
+    b46: similar { ...BookWithNeighbours }
+    b47: similar { ...BookWithNeighbours }
+    b48: similar { ...BookWithNeighbours }
+    b49: similar { ...BookWithNeighbours }
+    b50: similar { ...BookWithNeighbours }
+    b51: similar { ...BookWithNeighbours }
+    b52: similar { ...BookWithNeighbours }
+    b53: similar { ...BookWithNeighbours }
+    b54: similar { ...BookWithNeighbours }
+    b55: similar { ...BookWithNeighbours }
+    b56: similar { ...BookWithNeighbours }
+    b57: similar { ...BookWithNeighbours }
+    b58: similar { ...BookWithNeighbours }
+    b59: similar { ...BookWithNeighbours }
+    b60: similar { ...BookWithNeighbours }
+  }
+}
+
+fragment BookWithNeighbours on Book {
+  ...BookCard
+  recommendation { ...BookCard }
+  similar { ...BookCard }
+}
+
+fragment BookCard on Book {
+  id
+  title
+  author
+}
