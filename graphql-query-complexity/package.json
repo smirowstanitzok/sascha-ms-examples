@@ -1,0 +1,23 @@
+{
+  "name": "graphql-query-complexity",
+  "version": "1.0.0",
+  "private": true,
+  "description": "GraphQL API on Lambda with depth and cost limits (fictional library)",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "deploy": "serverless deploy"
+  },
+  "dependencies": {
+    "@apollo/server": "^5.5.5",
+    "@as-integrations/aws-lambda": "^4.1.0",
+    "graphql": "^16.16.0",
+    "graphql-query-complexity": "^2.0.0"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "^8.10.166",
+    "@types/node": "^26.6.12",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}
