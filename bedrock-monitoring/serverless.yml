@@ -1,0 +1,223 @@
+# serverless.yml
+service: library-ai
+frameworkVersion: '4'
+
+provider:
+  name: aws
+  runtime: nodejs24.x
+  architecture: arm64
+  region: eu-central-1
+  stage: ${opt:stage, 'dev'}
+  memorySize: 256
+  logRetentionInDays: 14
+  environment:
+    MODEL_ID: ${param:modelId}
+    TOPIC_ARN: !Ref AlarmTopic
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action: bedrock:InvokeModel
+          Resource:
+            - arn:aws:bedrock:${aws:region}:${aws:accountId}:inference-profile/${param:modelId}
+            # An EU inference profile spreads requests across several regions
+            - arn:aws:bedrock:*::foundation-model/*
+        - Effect: Allow
+          Action: cloudwatch:GetMetricData
+          Resource: '*'
+        - Effect: Allow
+          Action: sns:Publish
+          Resource: !Ref AlarmTopic
+
+functions:
+  worker:
+    handler: src/worker.handler
+    timeout: 60
+    events:
+      - sqs:
+          arn: !GetAtt JobQueue.Arn
+          batchSize: 5
+          maximumConcurrency: 2
+          functionResponseType: ReportBatchItemFailures
+  report:
+    handler: src/report.handler
+    timeout: 30
+    events:
+      # Mondays at 6 am UTC
+      - schedule: cron(0 6 ? * MON *)
+
+resources:
+  Resources:
+    JobQueue:
+      Type: AWS::SQS::Queue
+      Properties:
+        VisibilityTimeout: 360
+        RedrivePolicy:
+          deadLetterTargetArn: !GetAtt JobDlq.Arn
+          maxReceiveCount: 5
+    JobDlq:
+      Type: AWS::SQS::Queue
+      Properties:
+        MessageRetentionPeriod: 1209600
+
+    AlarmTopic:
+      Type: AWS::SNS::Topic
+
+    # Alarm 1: share of throttled requests across all models
+    ThrottleRateAlarm:
+      Type: AWS::CloudWatch::Alarm
+      Properties:
+        AlarmName: ${self:service}-${sls:stage}-bedrock-throttle-rate
+        AlarmDescription: More than 5 percent of Bedrock requests are throttled
+        ComparisonOperator: GreaterThanThreshold
+        Threshold: 5
+        EvaluationPeriods: 3
+        DatapointsToAlarm: 2
+        TreatMissingData: notBreaching
+        AlarmActions: [!Ref AlarmTopic]
+        OKActions: [!Ref AlarmTopic]
+        Metrics:
+          - Id: rate
+            Label: Throttle rate in percent
+            Expression: IF((FILL(inv, 0) + FILL(thr, 0)) > 0, 100 * FILL(thr, 0) / (FILL(inv, 0) + FILL(thr, 0)), 0)
+            ReturnData: true
+          - Id: inv
+            ReturnData: false
+            MetricStat:
+              Metric:
+                Namespace: AWS/Bedrock
+                MetricName: Invocations
+              Period: 300
+              Stat: Sum
+          - Id: thr
+            ReturnData: false
+            MetricStat:
+              Metric:
+                Namespace: AWS/Bedrock
+                MetricName: InvocationThrottles
+              Period: 300
+              Stat: Sum
+
+    # Alarm 2: errors on the AWS side
+    ServerErrorAlarm:
+      Type: AWS::CloudWatch::Alarm
+      Properties:
+        AlarmName: ${self:service}-${sls:stage}-bedrock-server-errors
+        AlarmDescription: Bedrock reports server errors
+        Namespace: AWS/Bedrock
+        MetricName: InvocationServerErrors
+        Statistic: Sum
+        Period: 300
+        EvaluationPeriods: 1
+        Threshold: 5
+        ComparisonOperator: GreaterThanThreshold
+        TreatMissingData: notBreaching
+        AlarmActions: [!Ref AlarmTopic]
+
+    # Alarm 3: answers cut off at max_tokens
+    TruncationAlarm:
+      Type: AWS::CloudWatch::Alarm
+      Properties:
+        AlarmName: ${self:service}-${sls:stage}-truncated-answers
+        AlarmDescription: Answers were truncated because of max_tokens
+        Namespace: Library/AI
+        MetricName: Truncated
+        Dimensions:
+          - Name: Service
+            Value: library-ai
+        Statistic: Sum
+        Period: 3600
+        EvaluationPeriods: 1
+        Threshold: 5
+        ComparisonOperator: GreaterThanThreshold
+        TreatMissingData: notBreaching
+        AlarmActions: [!Ref AlarmTopic]
+
+    # Alarm 4: messages in the dead-letter queue
+    DlqAlarm:
+      Type: AWS::CloudWatch::Alarm
+      Properties:
+        AlarmName: ${self:service}-${sls:stage}-dlq-not-empty
+        AlarmDescription: Jobs have failed permanently
+        Namespace: AWS/SQS
+        MetricName: ApproximateNumberOfMessagesVisible
+        Dimensions:
+          - Name: QueueName
+            Value: !GetAtt JobDlq.QueueName
+        Statistic: Maximum
+        Period: 300
+        EvaluationPeriods: 1
+        Threshold: 0
+        ComparisonOperator: GreaterThanThreshold
+        TreatMissingData: notBreaching
+        AlarmActions: [!Ref AlarmTopic]
+
+    BedrockDashboard:
+      Type: AWS::CloudWatch::Dashboard
+      Properties:
+        DashboardName: ${self:service}-${sls:stage}-bedrock
+        DashboardBody: !Sub |
+          {
+            "widgets": [
+              {
+                "type": "metric", "x": 0, "y": 0, "width": 12, "height": 6,
+                "properties": {
+                  "title": "Throttle rate in percent (alle Modelle)",
+                  "region": "${AWS::Region}", "view": "timeSeries", "period": 60,
+                  "metrics": [
+                    [ { "expression": "IF((FILL(inv, 0) + FILL(thr, 0)) > 0, 100 * FILL(thr, 0) / (FILL(inv, 0) + FILL(thr, 0)), 0)", "label": "Throttle rate", "id": "rate" } ],
+                    [ "AWS/Bedrock", "Invocations", { "id": "inv", "stat": "Sum", "visible": false } ],
+                    [ "AWS/Bedrock", "InvocationThrottles", { "id": "thr", "stat": "Sum", "visible": false } ]
+                  ],
+                  "yAxis": { "left": { "min": 0 } }
+                }
+              },
+              {
+                "type": "metric", "x": 12, "y": 0, "width": 12, "height": 6,
+                "properties": {
+                  "title": "Throttled requests per model",
+                  "region": "${AWS::Region}", "view": "timeSeries", "period": 60,
+                  "metrics": [
+                    [ { "expression": "SEARCH('{AWS/Bedrock,ModelId} MetricName=\"InvocationThrottles\"', 'Sum', 60)", "id": "s1" } ]
+                  ]
+                }
+              },
+              {
+                "type": "metric", "x": 0, "y": 6, "width": 12, "height": 6,
+                "properties": {
+                  "title": "Estimated TPM usage per model",
+                  "region": "${AWS::Region}", "view": "timeSeries", "period": 60,
+                  "metrics": [
+                    [ { "expression": "SEARCH('{AWS/Bedrock,ModelId} MetricName=\"EstimatedTPMQuotaUsage\"', 'Sum', 60)", "id": "s2" } ]
+                  ]
+                }
+              },
+              {
+                "type": "metric", "x": 12, "y": 6, "width": 12, "height": 6,
+                "properties": {
+                  "title": "Latency p90 per model (ms)",
+                  "region": "${AWS::Region}", "view": "timeSeries", "period": 300,
+                  "metrics": [
+                    [ { "expression": "SEARCH('{AWS/Bedrock,ModelId} MetricName=\"InvocationLatency\"', 'p90', 300)", "id": "s3" } ]
+                  ]
+                }
+              },
+              {
+                "type": "metric", "x": 0, "y": 12, "width": 24, "height": 6,
+                "properties": {
+                  "title": "Output tokens p99 vs. max_tokens per task",
+                  "region": "${AWS::Region}", "view": "timeSeries", "period": 3600,
+                  "metrics": [
+                    [ { "expression": "SEARCH('{Library/AI,Service,Task} MetricName=\"OutputTokens\"', 'p99', 3600)", "id": "s4" } ],
+                    [ { "expression": "SEARCH('{Library/AI,Service,Task} MetricName=\"MaxTokens\"', 'Maximum', 3600)", "id": "s5" } ]
+                  ]
+                }
+              }
+            ]
+          }
+
+  Outputs:
+    AlarmTopicArn:
+      Value: !Ref AlarmTopic
+    JobQueueUrl:
+      Value: !Ref JobQueue
