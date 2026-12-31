@@ -1,4 +1,4 @@
-# AppConfig feature flags in Lambda with CDK
+# AppConfig feature flags in Lambda with CDK or the Serverless Framework
 
 Example code for the article **“AppConfig feature flags in Lambda: safe rollouts”**:
 
@@ -22,6 +22,8 @@ The Lambda function reads the flags through the AWS AppConfig Agent Lambda exten
 | `src/price-handler.ts` | Lambda handler for `GET /price` |
 | `lib/cinema-flags-stack.ts` | CDK stack: AppConfig application, environment, profile, strategy, alarm, Lambda, HTTP API |
 | `bin/app.ts` | CDK app entry point |
+| `serverless.yml` | Same setup with Serverless Framework v4 (AppConfig resources as CloudFormation, incl. the alarm role for rollbacks) |
+| `flags/flags-content.js` | Hands `feature-flags.json` to `serverless.yml` as a JSON string |
 | `test/flags.test.ts` | Tests with the Node.js test runner and a fake agent |
 
 ## Run it
@@ -42,6 +44,20 @@ npx cdk deploy -c appConfigLayerArn=arn:aws:lambda:<region>:<account>:layer:AWS-
 
 Clean up with `npx cdk destroy`.
 
+### Alternative: Serverless Framework
+
+```bash
+npm install -g serverless
+serverless package   # writes the CloudFormation template to .serverless/
+serverless deploy --param="appConfigLayerArn=arn:aws:lambda:eu-central-1:066940009817:layer:AWS-AppConfig-Extension-Arm64:264"
+serverless remove    # clean up
+```
+
+The default layer ARN in `serverless.yml` is the ARM64 version for eu-central-1 as of December 2026. Check the [AppConfig extension version list](https://docs.aws.amazon.com/appconfig/latest/userguide/appconfig-integration-lambda-extensions-versions.html) for your region.
+
+Use either CDK or the Serverless Framework, not both in the same account and region: both create an AppConfig application named `cinema-tickets`.
+
 ## Tested with
 
 Node.js 22, TypeScript 7.0, aws-cdk-lib 2.275.0, aws-cdk CLI 2.1147.0 (type check, tests and `cdk synth`; deployment not tested in this repository).
+`serverless.yml` was checked by packaging it and running cfn-lint on the generated template (deployment not tested).
