@@ -1,0 +1,91 @@
+# serverless.yml
+service: catalog-debounce
+frameworkVersion: '4'
+
+params:
+  default:
+    quietSeconds: 30     # quiet period after the last change (max. 900)
+    maxWaitSeconds: 300  # process anyway after 5 minutes at the latest
+
+provider:
+  name: aws
+  runtime: nodejs24.x
+  architecture: arm64
+  region: eu-central-1
+  stage: ${opt:stage, 'dev'}
+  memorySize: 256
+  timeout: 20
+  logRetentionInDays: 14
+  environment:
+    TABLE_NAME: !Ref DebounceTable
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action:
+            - dynamodb:GetItem
+            - dynamodb:UpdateItem
+          Resource: !GetAtt DebounceTable.Arn
+        - Effect: Allow
+          Action: sqs:SendMessage
+          Resource: !GetAtt FlushQueue.Arn
+
+functions:
+  recordChange:
+    handler: src/record-change.handler
+    environment:
+      QUEUE_URL: !Ref FlushQueue
+      QUIET_SECONDS: ${param:quietSeconds}
+    events:
+      - eventBridge:
+          pattern:
+            source:
+              - library.catalog
+            detail-type:
+              - BookChanged
+    destinations:
+      onFailure:
+        type: sqs
+        arn: !GetAtt RecordChangeDlq.Arn
+
+  flush:
+    handler: src/flush.handler
+    environment:
+      MAX_WAIT_SECONDS: ${param:maxWaitSeconds}
+    events:
+      - sqs:
+          arn: !GetAtt FlushQueue.Arn
+          batchSize: 10
+          functionResponseType: ReportBatchItemFailures
+
+resources:
+  Resources:
+    DebounceTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        BillingMode: PAY_PER_REQUEST
+        AttributeDefinitions:
+          - AttributeName: pk
+            AttributeType: S
+        KeySchema:
+          - AttributeName: pk
+            KeyType: HASH
+
+    FlushQueue:
+      Type: AWS::SQS::Queue
+      Properties:
+        # at least six times the function timeout
+        VisibilityTimeout: 120
+        RedrivePolicy:
+          deadLetterTargetArn: !GetAtt FlushDlq.Arn
+          maxReceiveCount: 5
+
+    FlushDlq:
+      Type: AWS::SQS::Queue
+      Properties:
+        MessageRetentionPeriod: 1209600
+
+    RecordChangeDlq:
+      Type: AWS::SQS::Queue
+      Properties:
+        MessageRetentionPeriod: 1209600
