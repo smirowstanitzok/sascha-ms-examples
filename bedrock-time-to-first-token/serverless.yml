@@ -1,0 +1,96 @@
+# serverless.yml
+service: library-reading-helper
+frameworkVersion: '4'
+
+params:
+  default:
+    # Inference profile ID of your model; it must be enabled in your account
+    modelId: eu.anthropic.claude-sonnet-4-5-20250929-v1:0
+    # Starting value for the static alarm, adjust after two weeks of data
+    ttftThresholdMs: 2500
+
+provider:
+  name: aws
+  runtime: nodejs24.x
+  architecture: arm64
+  region: eu-central-1
+  stage: ${opt:stage, 'dev'}
+  memorySize: 512
+  timeout: 60
+  logRetentionInDays: 14
+  environment:
+    MODEL_ID: ${param:modelId}
+  iam:
+    role:
+      statements:
+        # ConverseStream needs the streaming permission
+        - Effect: Allow
+          Action: bedrock:InvokeModelWithResponseStream
+          Resource:
+            - arn:aws:bedrock:${aws:region}:${aws:accountId}:inference-profile/${param:modelId}
+            - arn:aws:bedrock:*::foundation-model/*
+
+functions:
+  question:
+    handler: src/handler.handler
+    url:
+      authorizer: aws_iam
+      invokeMode: RESPONSE_STREAM
+
+resources:
+  Resources:
+    AlarmTopic:
+      Type: AWS::SNS::Topic
+
+    # Alarm 1: TTFT as seen by your function, static threshold on p90
+    AppTtftAlarm:
+      Type: AWS::CloudWatch::Alarm
+      Properties:
+        AlarmName: ${self:service}-${sls:stage}-app-ttft-p90
+        AlarmDescription: p90 of time to first token in the reading helper is too high
+        Namespace: Library/ReadingHelper
+        MetricName: TimeToFirstToken
+        Dimensions:
+          - Name: ModelId
+            Value: ${param:modelId}
+        ExtendedStatistic: p90
+        Period: 300
+        EvaluationPeriods: 5
+        DatapointsToAlarm: 3
+        Threshold: ${param:ttftThresholdMs}
+        ComparisonOperator: GreaterThanThreshold
+        TreatMissingData: notBreaching
+        AlarmActions:
+          - !Ref AlarmTopic
+
+    # Alarm 2: TTFT as seen by Bedrock, band from anomaly detection
+    BedrockTtftAnomalyAlarm:
+      Type: AWS::CloudWatch::Alarm
+      Properties:
+        AlarmName: ${self:service}-${sls:stage}-bedrock-ttft-anomaly
+        AlarmDescription: Bedrock TTFT is above the learned normal range
+        ComparisonOperator: GreaterThanUpperThreshold
+        EvaluationPeriods: 5
+        DatapointsToAlarm: 3
+        ThresholdMetricId: band
+        TreatMissingData: ignore
+        Metrics:
+          - Id: band
+            Expression: ANOMALY_DETECTION_BAND(ttft, 2)
+            Label: Normal range
+          - Id: ttft
+            MetricStat:
+              Metric:
+                Namespace: AWS/Bedrock
+                MetricName: TimeToFirstToken
+                Dimensions:
+                  - Name: ModelId
+                    Value: ${param:modelId}
+              Period: 300
+              Stat: Average
+        AlarmActions:
+          - !Ref AlarmTopic
+
+  Outputs:
+    AlarmTopicArn:
+      Value: !Ref AlarmTopic
