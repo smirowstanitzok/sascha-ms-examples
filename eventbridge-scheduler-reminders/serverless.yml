@@ -1,0 +1,110 @@
+# serverless.yml
+service: course-reminders
+frameworkVersion: '4'
+
+provider:
+  name: aws
+  runtime: nodejs22.x
+  architecture: arm64
+  region: eu-central-1
+  memorySize: 256
+  timeout: 10
+  environment:
+    TABLE_NAME: !Ref BookingsTable
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action:
+            - dynamodb:GetItem
+            - dynamodb:PutItem
+            - dynamodb:UpdateItem
+          Resource: !GetAtt BookingsTable.Arn
+        - Effect: Allow
+          Action:
+            - scheduler:CreateSchedule
+            - scheduler:UpdateSchedule
+            - scheduler:DeleteSchedule
+          Resource: !Sub arn:aws:scheduler:${AWS::Region}:${AWS::AccountId}:schedule/${ReminderGroup}/*
+        - Effect: Allow
+          Action: iam:PassRole
+          Resource: !GetAtt SchedulerInvokeRole.Arn
+          Condition:
+            StringEquals:
+              iam:PassedToService: scheduler.amazonaws.com
+
+custom:
+  schedulerEnv: &schedulerEnv
+    SCHEDULE_GROUP: !Ref ReminderGroup
+    REMINDER_TARGET_ARN: !GetAtt SendReminderLambdaFunction.Arn
+    SCHEDULER_ROLE_ARN: !GetAtt SchedulerInvokeRole.Arn
+    REMINDER_DLQ_ARN: !GetAtt ReminderDlq.Arn
+
+functions:
+  createBooking:
+    handler: src/bookings.create
+    environment: *schedulerEnv
+    events:
+      - httpApi: 'POST /bookings'
+  rescheduleBooking:
+    handler: src/bookings.reschedule
+    environment: *schedulerEnv
+    events:
+      - httpApi: 'PATCH /bookings/{id}'
+  cancelBooking:
+    handler: src/bookings.cancel
+    environment: *schedulerEnv
+    events:
+      - httpApi: 'DELETE /bookings/{id}'
+  sendReminder:
+    handler: src/send-reminder.handler
+
+resources:
+  Resources:
+    BookingsTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        BillingMode: PAY_PER_REQUEST
+        AttributeDefinitions:
+          - AttributeName: bookingId
+            AttributeType: S
+        KeySchema:
+          - AttributeName: bookingId
+            KeyType: HASH
+
+    ReminderGroup:
+      Type: AWS::Scheduler::ScheduleGroup
+      Properties:
+        Name: course-reminders-${sls:stage}
+
+    ReminderDlq:
+      Type: AWS::SQS::Queue
+      Properties:
+        MessageRetentionPeriod: 1209600
+
+    SchedulerInvokeRole:
+      Type: AWS::IAM::Role
+      Properties:
+        AssumeRolePolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+            - Effect: Allow
+              Principal:
+                Service: scheduler.amazonaws.com
+              Action: sts:AssumeRole
+              Condition:
+                StringEquals:
+                  aws:SourceAccount: !Ref AWS::AccountId
+        Policies:
+          - PolicyName: invoke-reminder
+            PolicyDocument:
+              Version: '2012-10-17'
+              Statement:
+                - Effect: Allow
+                  Action: lambda:InvokeFunction
+                  # ARN built from the name instead of !GetAtt, otherwise there is a cycle:
+                  # Lambda role -> Scheduler role -> function -> Lambda role
+                  Resource: !Sub arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:${self:service}-${sls:stage}-sendReminder
+                - Effect: Allow
+                  Action: sqs:SendMessage
+                  Resource: !GetAtt ReminderDlq.Arn
