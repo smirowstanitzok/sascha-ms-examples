@@ -1,0 +1,83 @@
+# serverless.yml
+service: stadtbibliothek
+
+provider:
+  name: aws
+  runtime: nodejs22.x
+  architecture: arm64
+  region: eu-central-1
+  memorySize: 512
+  logRetentionInDays: 14
+  environment:
+    LOANS_TABLE: ${self:service}-${sls:stage}-loans
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action:
+            - dynamodb:PutItem
+          Resource: !GetAtt LoansTable.Arn
+
+functions:
+  getFee:
+    handler: src/handlers/get-fee.handler
+    timeout: 5
+    events:
+      - httpApi:
+          method: GET
+          path: /fees
+  createLoan:
+    handler: src/handlers/create-loan.handler
+    timeout: 10
+    events:
+      - httpApi:
+          method: POST
+          path: /loans
+  processReturn:
+    handler: src/handlers/process-return.handler
+    timeout: 30
+    events:
+      - sqs:
+          arn: !GetAtt ReturnsQueue.Arn
+          batchSize: 10
+
+resources:
+  Resources:
+    LoansTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        BillingMode: PAY_PER_REQUEST
+        AttributeDefinitions:
+          - AttributeName: loanId
+            AttributeType: S
+        KeySchema:
+          - AttributeName: loanId
+            KeyType: HASH
+    ReturnsQueue:
+      Type: AWS::SQS::Queue
+      Properties:
+        VisibilityTimeout: 180
+        RedrivePolicy:
+          deadLetterTargetArn: !GetAtt ReturnsDlq.Arn
+          maxReceiveCount: 5
+    ReturnsDlq:
+      Type: AWS::SQS::Queue
+      Properties:
+        MessageRetentionPeriod: 1209600
+    # Continual fitness function: p95 duration of the loan API in production
+    CreateLoanLatencyAlarm:
+      Type: AWS::CloudWatch::Alarm
+      Properties:
+        AlarmDescription: "Fitness: p95 duration of createLoan above 800 ms"
+        Namespace: AWS/Lambda
+        MetricName: Duration
+        Dimensions:
+          - Name: FunctionName
+            Value: ${self:service}-${sls:stage}-createLoan
+        ExtendedStatistic: p95
+        Period: 300
+        EvaluationPeriods: 3
+        DatapointsToAlarm: 2
+        Threshold: 800
+        ComparisonOperator: GreaterThanThreshold
+        TreatMissingData: notBreaching
