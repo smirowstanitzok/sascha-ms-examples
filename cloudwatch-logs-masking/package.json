@@ -1,0 +1,24 @@
+{
+  "name": "cloudwatch-logs-masking",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "check-policy": "tsx scripts/check-policy.ts serverless.yml",
+    "test": "tsx --test scripts/check-policy.test.ts src/logger.test.ts"
+  },
+  "dependencies": {
+    "@aws-sdk/client-bedrock-runtime": "^3.1200.0"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "^8.10.166",
+    "@types/node": "^22.20.8",
+    "aws-cdk-lib": "^2.280.1",
+    "constructs": "^10.8.1",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.18",
+    "typescript": "^7.1.2",
+    "yaml": "^2.9.1"
+  }
+}

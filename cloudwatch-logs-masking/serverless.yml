@@ -1,0 +1,97 @@
+# serverless.yml
+service: library-assistant
+frameworkVersion: "4"
+
+provider:
+  name: aws
+  runtime: nodejs22.x
+  architecture: arm64
+  region: eu-central-1
+  memorySize: 512
+  timeout: 20
+  logRetentionInDays: 14
+  environment:
+    MODEL_ID: ${param:modelId, 'eu.amazon.nova-lite-v1:0'}
+    LOG_PROMPTS: ${param:logPrompts, 'false'}
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action:
+            - bedrock:InvokeModel
+          Resource:
+            - arn:aws:bedrock:*::foundation-model/*
+            - arn:aws:bedrock:*:${aws:accountId}:inference-profile/*
+
+functions:
+  ask:
+    handler: src/ask.handler
+
+resources:
+  extensions:
+    # The Serverless Framework creates the log group "AskLogGroup" for the
+    # function "ask". We only add the data protection policy.
+    AskLogGroup:
+      Properties:
+        DataProtectionPolicy:
+          Name: library-assistant-pii
+          Description: Masks personal data in the logs of the library assistant
+          Version: "2021-06-01"
+          Configuration:
+            CustomDataIdentifier:
+              - Name: LibraryCardNumber
+                Regex: "BIB-\\d{8}"
+              - Name: IbanDe
+                Regex: "DE\\d{2} ?\\d{4} ?\\d{4} ?\\d{4} ?\\d{4} ?\\d{2}"
+          Statement:
+            - Sid: audit
+              DataIdentifier: &identifiers
+                - arn:aws:dataprotection::aws:data-identifier/EmailAddress
+                - arn:aws:dataprotection::aws:data-identifier/PhoneNumber-DE
+                - arn:aws:dataprotection::aws:data-identifier/Address
+                - arn:aws:dataprotection::aws:data-identifier/BankAccountNumber-DE
+                - LibraryCardNumber
+                - IbanDe
+              Operation:
+                Audit:
+                  FindingsDestination:
+                    CloudWatchLogs:
+                      LogGroup: !Ref PiiAuditLogGroup
+            - Sid: mask
+              DataIdentifier: *identifiers
+              Operation:
+                Deidentify:
+                  MaskConfig: {}
+
+  Resources:
+    PiiAuditLogGroup:
+      Type: AWS::Logs::LogGroup
+      Properties:
+        LogGroupName: /aws/vendedlogs/library-assistant-${sls:stage}-pii-audit
+        RetentionInDays: 90
+
+    PiiFindingsAlarm:
+      Type: AWS::CloudWatch::Alarm
+      Properties:
+        AlarmName: library-assistant-${sls:stage}-pii-in-logs
+        AlarmDescription: Personal data was found in CloudWatch Logs
+        Namespace: AWS/Logs
+        MetricName: LogEventsWithFindings
+        Statistic: Sum
+        Period: 300
+        EvaluationPeriods: 1
+        Threshold: 1
+        ComparisonOperator: GreaterThanOrEqualToThreshold
+        TreatMissingData: notBreaching
+
+    # Attach this policy only to the role that may see unmasked data.
+    UnmaskAskLogsPolicy:
+      Type: AWS::IAM::ManagedPolicy
+      Properties:
+        Description: Allows viewing unmasked log events of the ask function
+        PolicyDocument:
+          Version: "2012-10-17"
+          Statement:
+            - Effect: Allow
+              Action: logs:Unmask
+              Resource: !GetAtt AskLogGroup.Arn
