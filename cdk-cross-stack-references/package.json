@@ -8,7 +8,7 @@
     "synth": "cdk synth --quiet"
   },
   "devDependencies": {
-    "@types/node": "^22.19.0",
+    "@types/node": "^26.0.0",
     "aws-cdk": "^2.1152.0",
     "tsx": "^4.23.16",
     "typescript": "^5.9.3"
