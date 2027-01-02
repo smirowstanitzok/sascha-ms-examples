@@ -1,0 +1,13 @@
+// plugins/no-client-in-handler.grit
+`new $client($args)` as $creation where {
+  $client <: r".*Client",
+  $creation <: or {
+    within `export const handler = $_`,
+    within `export async function handler($_) { $_ }`
+  },
+  register_diagnostic(
+    span = $creation,
+    message = "Create SDK clients outside the handler so warm invocations can reuse them.",
+    severity = "warn"
+  )
+}

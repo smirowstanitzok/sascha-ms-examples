@@ -1,0 +1,22 @@
+{
+  "name": "bike-rental-lint",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "lint": "biome lint",
+    "check": "biome check",
+    "test:plugins": "node --test \"plugin-tests/*.test.ts\"",
+    "ci": "biome ci && npm run test:plugins"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.12",
+    "@types/node": "26.6.12",
+    "typescript": "7.1.2"
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.1200.0"
+  },
+  "engines": {
+    "node": ">=22.18"
+  }
+}

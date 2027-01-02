@@ -1,0 +1,25 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "files": {
+    "includes": ["src/**"]
+  },
+  "formatter": {
+    "indentStyle": "space",
+    "lineWidth": 100
+  },
+  "plugins": [
+    "./plugins/no-aws-sdk-v2.grit",
+    {
+      "path": "./plugins/no-client-in-handler.grit",
+      "includes": ["src/handlers/**"]
+    },
+    {
+      "path": "./plugins/no-console-log.grit",
+      "includes": ["src/handlers/**", "!src/handlers/**/*.test.ts"]
+    },
+    {
+      "path": "./plugins/no-pretty-json.grit",
+      "includes": ["src/handlers/**"]
+    }
+  ]
+}

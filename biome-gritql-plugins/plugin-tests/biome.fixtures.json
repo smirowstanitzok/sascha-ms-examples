@@ -1,0 +1,28 @@
+{
+  "files": {
+    "includes": ["fixtures/**"]
+  },
+  "linter": {
+    "rules": {
+      "preset": "none"
+    }
+  },
+  "plugins": [
+    "../plugins/no-aws-sdk-v2.grit",
+    {
+      "path": "../plugins/no-client-in-handler.grit",
+      "includes": ["fixtures/src/handlers/**"]
+    },
+    {
+      "path": "../plugins/no-console-log.grit",
+      "includes": [
+        "fixtures/src/handlers/**",
+        "!fixtures/src/handlers/**/*.test.ts"
+      ]
+    },
+    {
+      "path": "../plugins/no-pretty-json.grit",
+      "includes": ["fixtures/src/handlers/**"]
+    }
+  ]
+}

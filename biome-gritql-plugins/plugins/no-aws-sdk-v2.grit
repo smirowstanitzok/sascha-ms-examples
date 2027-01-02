@@ -1,0 +1,12 @@
+// plugins/no-aws-sdk-v2.grit
+or {
+  `import $_ from $source`,
+  `require($source)`,
+  `import($source)`
+} where {
+  $source <: r"[\"']aws-sdk[\"'/].*",
+  register_diagnostic(
+    span = $source,
+    message = "AWS SDK v2 is no longer supported. Use the modular @aws-sdk/client-* packages."
+  )
+}

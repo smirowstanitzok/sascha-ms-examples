@@ -1,0 +1,10 @@
+// plugins/no-pretty-json.grit
+`JSON.stringify($value, null, $indent)` as $call where {
+  register_diagnostic(
+    span = $call,
+    message = "Indented JSON spreads one log entry across many lines. Serialize it compactly.",
+    severity = "warn",
+    fix_kind = "safe"
+  ),
+  $call => `JSON.stringify($value)`
+}
