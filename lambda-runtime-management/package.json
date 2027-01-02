@@ -17,6 +17,6 @@
   "devDependencies": {
     "@types/node": "^22.10.0",
     "aws-cdk": "^2.1150.0",
-    "typescript": "^5.7.0"
+    "typescript": "^7.0.0"
   }
 }

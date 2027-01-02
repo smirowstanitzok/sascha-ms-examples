@@ -11,7 +11,7 @@
     "@types/node": "^22.19.0",
     "aws-cdk": "^2.1152.0",
     "tsx": "^4.23.16",
-    "typescript": "^5.9.3"
+    "typescript": "^7.0.0"
   },
   "dependencies": {
     "aws-cdk-lib": "^2.279.0",
