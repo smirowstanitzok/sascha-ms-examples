@@ -16,7 +16,7 @@
     "aws-cdk": "^2.1152.0",
     "esbuild": "^0.28.2",
     "tsx": "^4.23.16",
-    "typescript": "~5.9.3"
+    "typescript": "~7.1.0"
   },
   "dependencies": {
     "@aws-sdk/client-dynamodb": "^3.1196.0",
